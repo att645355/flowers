@@ -19,7 +19,7 @@
     font-family:"Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",system-ui,-apple-system,Tahoma,sans-serif;
     -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
   }
-  .scene{position:fixed;inset:0;overflow:hidden;isolation:isolate}
+  .scene{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;overflow:hidden;isolation:isolate}
 
   /* ---------- his scene ---------- */
   .sky{position:absolute;inset:0;background-image:url(images/sky.webp);
@@ -346,7 +346,7 @@
     .tree.wide{right:-30%;bottom:26%;height:36vh}
     .sun{width:120vw;height:120vw;right:-30%;top:-30%}
     .stage{inset:0;display:block;padding:0}
-    .bouquet{position:absolute;left:auto;top:auto;right:8px;bottom:12px}
+    .bouquet{position:absolute;left:auto;top:auto;right:8px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
     .panel{
       right:50%;top:auto;bottom:max(8px,env(safe-area-inset-bottom));translate:50% 0;
       width:calc(100% - 16px);padding:11px 13px 10px;border-radius:22px;
@@ -372,7 +372,7 @@
     .hud .price{gap:5px}
     .hud .price small{font-size:9.5px}
     .hud .price b{font-size:14px}
-    .rack{left:2.5%;top:auto;bottom:26px;height:34%;translate:0 0}
+    .rack{left:2.5%;top:auto;bottom:calc(26px + env(safe-area-inset-bottom,0px));height:34%;translate:0 0}
     .rackhint{font-size:9.5px;padding:4px 9px;bottom:calc(100% + 2px)}
   }
 </style>
