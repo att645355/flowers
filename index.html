@@ -452,23 +452,29 @@
   .bx .br{position:absolute;z-index:1;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(24,10,16,.38))}
 
   .psheet{
-    position:fixed;left:0;right:0;bottom:0;z-index:60;padding:30px 16px calc(16px + env(safe-area-inset-bottom,0px));
-    background:linear-gradient(180deg,#fffafc,#fff2f6);
-    border-radius:24px 24px 0 0;box-shadow:0 -14px 34px rgba(40,20,30,.28);
+    position:fixed;left:0;right:0;bottom:0;z-index:60;padding:8px 18px calc(18px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(180deg,#fffdfc,#fff4f7 70%,#ffeef4);
+    border-radius:26px 26px 0 0;box-shadow:0 -18px 44px rgba(40,20,30,.3);
+    animation:sheetup .28s cubic-bezier(.22,.9,.24,1) both;
   }
+  @keyframes sheetup{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
+  .psheet::before{content:"";display:block;width:40px;height:4px;border-radius:99px;background:rgba(58,18,38,.16);margin:0 auto 14px}
   .psheet[hidden]{display:none}
-  .psheet .row{display:flex;gap:14px;align-items:center}
-  .psheet .prev{width:96px;height:132px;flex:0 0 auto;position:relative}
+  .psheet .row{display:flex;gap:15px;align-items:center}
+  .psheet .prev{width:92px;height:124px;flex:0 0 auto;position:relative}
   .psheet .prev .rbl{position:absolute;z-index:1}
   .psheet .prev .rbw{position:absolute;inset:0;width:100%;height:100%;z-index:3}
-  .psheet .prev.bxp{height:96px}
-  .psheet h3{margin:0 0 4px;font-size:16px;color:#3a1226}
-  .psheet p{margin:0;font-size:12.5px;color:#7a5b68;line-height:1.5}
-  .psheet .pr{margin-top:6px;font-size:15px;font-weight:800;color:#c8175e}
-  .psheet .acts{display:flex;gap:9px;margin-top:14px}
-  .psheet .acts button{flex:1;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
-  .addbtn{background:linear-gradient(160deg,#ff5fa2,#e01f6d);color:#fff;box-shadow:0 8px 18px rgba(190,20,90,.32)}
-  .closebtn{background:#f2e6ec;color:#6b3a52;flex:0 0 92px!important}
+  .psheet .prev.bxp{height:92px}
+  .psheet .txt{min-width:0;flex:1}
+  .psheet h3{margin:0 0 3px;font-size:18px;font-weight:800;letter-spacing:-.2px;color:#2e0d1d}
+  .psheet p{margin:0;font-size:12.5px;font-weight:500;color:#8a6675;line-height:1.5}
+  .psheet .pr{display:inline-block;margin-top:9px;padding:5px 11px;border-radius:99px;font-size:14px;font-weight:800;
+    color:#b2145a;background:rgba(224,31,109,.1);border:1px solid rgba(224,31,109,.16);font-variant-numeric:tabular-nums}
+  .psheet .acts{display:flex;gap:9px;margin-top:15px}
+  .psheet .acts button{flex:1;border:0;border-radius:15px;padding:14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+  .addbtn{background:linear-gradient(160deg,#ff5fa2,#e01f6d);color:#fff;box-shadow:0 10px 22px rgba(190,20,90,.34)}
+  .addbtn:active{transform:scale(.985)}
+  .closebtn{background:rgba(58,18,38,.06);color:#6b3a52;flex:0 0 96px!important}
 
   body{font-family:"Tajawal","Noto Sans Arabic","Segoe UI",system-ui,-apple-system,Tahoma,sans-serif}
   .hero{position:absolute;top:86px;right:18px;left:18px;z-index:5;text-align:right;pointer-events:none}
@@ -483,16 +489,24 @@
   .cartpanel{position:fixed;left:0;right:0;top:0;bottom:0;z-index:70;display:grid;place-items:end center;
     background:rgba(28,14,22,.34);backdrop-filter:blur(3px)}
   .cartpanel[hidden]{display:none}
-  .cartbox{width:100%;max-width:460px;background:#fff;border-radius:22px 22px 0 0;
-    padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -16px 40px rgba(40,20,30,.32)}
-  .cartbox h3{margin:0 0 10px;font-size:16px;color:#3a1226}
-  .cline{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f2e6ec;
-    font-size:13.5px;color:#4a2438}
-  .cline b{font-weight:800;color:#c8175e;white-space:nowrap}
-  .cempty{padding:18px 0;text-align:center;color:#9b7c89;font-size:13px}
-  .ctot{display:flex;justify-content:space-between;margin-top:12px;font-size:15px;font-weight:800;color:#3a1226}
-  .cartbox .acts{display:flex;gap:9px;margin-top:14px}
-  .cartbox .acts button{flex:1;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+  .cartbox{width:100%;max-width:460px;background:linear-gradient(180deg,#fffdfc,#fff4f7);
+    border-radius:26px 26px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -18px 44px rgba(40,20,30,.34);animation:sheetup .28s cubic-bezier(.22,.9,.24,1) both}
+  .cartbox::before{content:"";display:block;width:40px;height:4px;border-radius:99px;background:rgba(58,18,38,.16);margin:0 auto 12px}
+  .cartbox h3{margin:0 0 4px;font-size:18px;font-weight:800;letter-spacing:-.2px;color:#2e0d1d;
+    display:flex;align-items:center;gap:8px}
+  .cartbox h3 i{font-style:normal;font-size:11.5px;font-weight:800;color:#b2145a;background:rgba(224,31,109,.11);
+    border:1px solid rgba(224,31,109,.16);border-radius:99px;padding:2px 8px}
+  .cline{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:11px 0;
+    border-bottom:1px solid rgba(58,18,38,.07);font-size:13.5px;font-weight:500;color:#4a2438}
+  .cline:last-child{border-bottom:0}
+  .cline b{font-weight:800;color:#b2145a;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cempty{padding:22px 0;text-align:center;color:#9b7c89;font-size:13px}
+  .ctot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:13px;
+    border-top:1px dashed rgba(58,18,38,.16);font-size:17px;font-weight:800;color:#2e0d1d}
+  .ctot span:last-child{color:#b2145a;font-variant-numeric:tabular-nums}
+  .cartbox .acts{display:flex;gap:9px;margin-top:15px}
+  .cartbox .acts button{flex:1;border:0;border-radius:15px;padding:14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 </style>
 
 </head>
@@ -524,7 +538,7 @@
 <div class="psheet" id="sheet" hidden>
   <div class="row">
     <div class="prev" id="sheetPrev"></div>
-    <div>
+    <div class="txt">
       <h3 id="sheetName"></h3>
       <p id="sheetDesc"></p>
       <div class="pr" id="sheetPrice"></div>
@@ -538,7 +552,7 @@
 
 <div class="cartpanel" id="cartPanel" hidden>
   <div class="cartbox">
-    <h3>العربية</h3>
+    <h3>العربية <i id="cartChip">0</i></h3>
     <div id="cartLines"></div>
     <div class="ctot"><span>الإجمالي</span><span id="cartTotal">—</span></div>
     <div class="acts">
@@ -675,6 +689,7 @@
       box.appendChild(d);
     });
     $("cartTotal").textContent=total(c)+" ج.م";
+    $("cartChip").textContent=n; $("cartChip").hidden=n===0;
   }
 
   $("addBtn").addEventListener("click",function(){
