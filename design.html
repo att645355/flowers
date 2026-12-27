@@ -1428,7 +1428,8 @@
   var off=function(){ b.classList.add("off"); setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); },700); };
   var done=false, fire=function(){ if(done) return; done=true; off(); };
   window.addEventListener("load", function(){ setTimeout(fire, 220); });
-  setTimeout(fire, 2200);
+  /* failsafe: never hold the veil longer than this, even if something never loads */
+  setTimeout(fire, 9000);
 })();
 </script>
 </body>
