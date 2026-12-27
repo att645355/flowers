@@ -903,11 +903,11 @@
   function rnd(a,b){ return a+Math.random()*(b-a); }
   var parts=[];
   /* petals and leaves only shed from the canopies, never from open sky */
-  var ZONES_D=[{k:"pink", x0:0.60,x1:1.00,y:0.30,ey:0.74},
-               {k:"green",x0:0.02,x1:0.44,y:0.17,ey:0.62},
-               {k:"green",x0:0.30,x1:0.60,y:0.12,ey:0.50}];
-  var ZONES_P=[{k:"pink", x0:0.24,x1:1.00,y:0.33,ey:0.76},
-               {k:"green",x0:0.00,x1:0.24,y:0.19,ey:0.62}];
+  var ZONES_D=[{k:"pink", x0:0.64,x1:1.00,y:0.34,ey:0.72},
+               {k:"green",x0:0.04,x1:0.40,y:0.24,ey:0.58},
+               {k:"green",x0:0.34,x1:0.58,y:0.22,ey:0.48}];
+  var ZONES_P=[{k:"pink", x0:0.30,x1:0.98,y:0.36,ey:0.62},
+               {k:"green",x0:0.00,x1:0.36,y:0.50,ey:0.66}];
   function zones(){ return (window.innerWidth<820)?ZONES_P:ZONES_D; }
   /* pink petals come only off the pink tree, green leaves only off the green ones */
   function zoneFor(kind){
@@ -928,14 +928,14 @@
     }
     var stopY=Math.min(H*0.97, z.ey*H+rnd(0.04,0.22)*H);
     return { type:type,
-      x:rnd(z.x0,z.x1)*W, y:rnd(z.y,z.y+0.05)*H,
+      x:rnd(z.x0,z.x1)*W, y:(z.y+ (z.ey-z.y)*rnd(0.30,0.80))*H,
       r:type==="petal"?rnd(6,15):rnd(8,16),
       vy:type==="petal"?rnd(10,26):rnd(16,34),
       ph:rnd(0,6.28), amp:rnd(6,24), sp:rnd(.10,.30), rot:rnd(0,6.28), vr:rnd(-.7,.7),
       a:type==="petal"?rnd(.55,.95):rnd(.5,.9), drift:rnd(4,12), stop:stopY, fade:rnd(0.16,0.28)*H };
   }
   function seed(){ parts=[];
-    var nP=small?18:28,nL=small?6:9,nM=small?8:14,nG=small?12:20;
+    var nP=small?13:20,nL=small?5:7,nM=small?8:14,nG=small?12:20;
     for(var i=0;i<nP;i++) parts.push(mk("petal"));
     for(var j=0;j<nL;j++) parts.push(mk("leaf"));
     for(var k=0;k<nM;k++) parts.push(mk("mote"));
