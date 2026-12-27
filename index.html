@@ -380,31 +380,34 @@
 <style>
   /* ---------- home page: the stand with ready-made bouquets ---------- */
   .topbar{gap:8px}
-  .homebar{display:flex;align-items:center;gap:10px;width:100%}
+  .homebar{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
   .designbtn{
-    border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13.5px;color:#fff;
-    padding:10px 15px;border-radius:14px;
+    border:0;cursor:pointer;font:inherit;font-weight:800;font-size:12.5px;color:#fff;
+    padding:10px 13px;border-radius:14px;flex:0 0 auto;
     background:linear-gradient(160deg,#ff5fa2,#e01f6d);
     box-shadow:0 8px 18px rgba(190,20,90,.35), inset 0 1px 0 rgba(255,255,255,.4);
     white-space:nowrap;
   }
   .designbtn:active{transform:translateY(1px)}
   .cartbtn{
-    position:relative;border:0;background:none;cursor:pointer;width:52px;height:52px;padding:0;
+    position:relative;border:0;background:none;cursor:pointer;width:64px;height:64px;padding:0;flex:0 0 auto;
     display:grid;place-items:center;
   }
-  .cartbtn img{width:100%;height:100%;object-fit:contain;display:block;
+  .cartbtn img{width:100%;height:100%;object-fit:contain;display:block;transform:scale(1.16);
     filter:drop-shadow(0 5px 8px rgba(30,50,20,.35))}
   .cartbtn .cnt{
-    position:absolute;top:-5px;left:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;
+    position:absolute;top:2px;left:-2px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;
     background:#e01f6d;color:#fff;font-size:11.5px;font-weight:800;line-height:19px;text-align:center;
     box-shadow:0 3px 8px rgba(160,10,70,.5);font-style:normal;
   }
   .cartbtn .cnt[hidden]{display:none}
-  .hud{margin-inline-start:auto}
+  .hud{margin-inline-start:auto;min-width:0;flex:0 1 auto;overflow:visible}
+  .hud[hidden]{display:none}
+  .hud .price b{font-size:17px}
+  .hud .price small{font-size:10.5px}
 
   .standwrap{
-    position:absolute;left:50%;bottom:4%;translate:-50% 0;width:min(80%,400px);
+    position:absolute;left:50%;bottom:3%;translate:-50% 0;width:min(86%,430px);
     aspect-ratio:1086/1448;z-index:4;
   }
   .standframe{
@@ -412,7 +415,7 @@
     filter:drop-shadow(0 18px 26px rgba(10,24,6,.45));
   }
   .rb{
-    position:absolute;width:25%;aspect-ratio:0.73;cursor:pointer;z-index:7;
+    position:absolute;aspect-ratio:0.73;cursor:pointer;z-index:7;
     transition:transform .26s cubic-bezier(.2,.9,.25,1),filter .26s ease;
     filter:drop-shadow(0 8px 12px rgba(14,28,8,.35));
   }
@@ -423,22 +426,22 @@
     background:radial-gradient(50% 100% at 50% 50%, rgba(12,26,4,.55), rgba(12,26,4,.18) 60%, transparent 82%);filter:blur(2px)}
   .rb .rbw{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 
-  .sheet{
-    position:fixed;left:0;right:0;bottom:0;z-index:60;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));
-    background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,244,248,.99));
+  .psheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;padding:30px 16px calc(16px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(180deg,#fffafc,#fff2f6);
     border-radius:24px 24px 0 0;box-shadow:0 -14px 34px rgba(40,20,30,.28);
     transform:translateY(0);transition:transform .3s cubic-bezier(.2,.9,.25,1);
   }
-  .sheet[hidden]{display:none}
-  .sheet .row{display:flex;gap:14px;align-items:center}
-  .sheet .prev{width:96px;height:132px;flex:0 0 auto;position:relative}
-  .sheet .prev .rbl{position:absolute;z-index:1}
-  .sheet .prev .rbw{position:absolute;inset:0;width:100%;height:100%;z-index:3}
-  .sheet h3{margin:0 0 4px;font-size:16px;color:#3a1226}
-  .sheet p{margin:0;font-size:12.5px;color:#7a5b68;line-height:1.5}
-  .sheet .pr{margin-top:6px;font-size:15px;font-weight:800;color:#c8175e}
-  .sheet .acts{display:flex;gap:9px;margin-top:14px}
-  .sheet .acts button{flex:1;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
+  .psheet[hidden]{display:none}
+  .psheet .row{display:flex;gap:14px;align-items:center}
+  .psheet .prev{width:96px;height:132px;flex:0 0 auto;position:relative}
+  .psheet .prev .rbl{position:absolute;z-index:1}
+  .psheet .prev .rbw{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+  .psheet h3{margin:0 0 4px;font-size:16px;color:#3a1226}
+  .psheet p{margin:0;font-size:12.5px;color:#7a5b68;line-height:1.5}
+  .psheet .pr{margin-top:6px;font-size:15px;font-weight:800;color:#c8175e}
+  .psheet .acts{display:flex;gap:9px;margin-top:14px}
+  .psheet .acts button{flex:1;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
   .addbtn{background:linear-gradient(160deg,#ff5fa2,#e01f6d);color:#fff;box-shadow:0 8px 18px rgba(190,20,90,.32)}
   .closebtn{background:#f2e6ec;color:#6b3a52;flex:0 0 92px!important}
 
@@ -469,7 +472,7 @@
       <img src="images/cart-basket.png" alt="" />
       <i class="cnt" id="cartCount" hidden>0</i>
     </button>
-    <div class="hud" id="panel"><div class="price"><small>الإجمالي</small><b id="price">—</b></div></div>
+    <div class="hud" id="panel" hidden><div class="price"><small>الإجمالي</small><b id="price">—</b></div></div>
   </div>
 </header>
 
@@ -484,7 +487,7 @@
   </div>
 </div>
 
-<div class="sheet" id="sheet" hidden>
+<div class="psheet" id="sheet" hidden>
   <div class="row">
     <div class="prev" id="sheetPrev"></div>
     <div>
@@ -548,13 +551,21 @@
   var sel=null;
   function buildStand(){
     var wrap=$("standWrap");
-    var cols=[9,37.5,66], rows=[42.8,18.7];
+    /* the rails measured off his stand photo: tops at 0.554 and 0.885 of its
+       height. Each bouquet's base rests on one of them, and the upper shelf
+       takes the smaller bunches, the deck the full-size ones. */
+    var ROWS=[
+      {bottom:44.6, w:16.5, cols:[19,41.5,64]},
+      {bottom:11.5, w:22.5, cols:[15,38.5,62]}
+    ];
     PRODUCTS.forEach(function(p,i){
       var b=document.createElement("div");
       b.className="rb"; b.tabIndex=0; b.setAttribute("role","button");
       b.setAttribute("aria-label",p.name);
-      b.style.left=cols[i%3]+"%";
-      b.style.bottom=rows[Math.floor(i/3)]+"%";
+      var rw=ROWS[Math.floor(i/3)%ROWS.length];
+      b.style.left=rw.cols[i%3]+"%";
+      b.style.bottom=rw.bottom+"%";
+      b.style.width=rw.w+"%";
       var spots=p.count>=5?[[0,-12,34],[22,-21,38],[45,-22,38],[67,-10,34]]:[[4,-16,42],[29,-23,46],[58,-14,42]];
       compose(b,p,spots);
       b.addEventListener("click",function(){ openSheet(p,b); });
@@ -583,7 +594,8 @@
   function paintCart(){
     var c=cart(), n=c.reduce(function(s,x){return s+x.qty;},0);
     $("cartCount").textContent=n; $("cartCount").hidden=n===0;
-    $("price").textContent=n?total(c)+" ج.م":"—";
+    $("price").textContent=n?total(c)+" ج.م":"";
+    $("panel").hidden=n===0;
     var box=$("cartLines"); box.innerHTML="";
     if(!c.length){ box.innerHTML='<div class="cempty">السلة فاضية — اختار باكو من الرف أو صمّم واحد بنفسك</div>'; }
     else c.forEach(function(x){
