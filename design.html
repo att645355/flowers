@@ -1204,6 +1204,7 @@
   $("backDesign").onclick=function(){ go("#/"); };
   $("againBtn").onclick=function(){
     state.items=[]; state.saved=false; state.coupon=null;
+    try{ localStorage.removeItem("nuwwar_design"); }catch(e){}
     go("#/"); render();
   };
   function saveDesign(){
@@ -1232,7 +1233,13 @@
     moreMenu.addEventListener("click", function(ev){
       var b=ev.target.closest("button[data-act]"); if(!b) return;
       closeMenu();
-      if(b.dataset.act==="save"){ saveDesign(); }
+      if(b.dataset.act==="save"){
+        if(saveDesign()){
+          var lab=b.textContent; b.textContent="تم الحفظ ✓"; b.disabled=true;
+          setTimeout(function(){ b.textContent=lab; b.disabled=false; }, 1800);
+          closeMenu();
+        } else { b.textContent="ضيف وردة الأول"; setTimeout(function(){ b.textContent="حفظ النموذج"; }, 1600); }
+      }
       else if(b.dataset.act==="image"){ downloadBouquet(); }
     });
   }
@@ -1287,6 +1294,17 @@
   if(q.get("coupon") && COUPONS[q.get("coupon")]) state.coupon=q.get("coupon");
   if(q.get("pay") && PAYMENTS[q.get("pay")]) state.pay=q.get("pay");
   if(q.get("anim")==="0") document.body.classList.add("noanim");
+
+  /* رجّع آخر تصميم محفوظ لو اللينك مش جاي بتصميم جاهز */
+  if(!q.get("n") && !q.get("t") && !q.get("c") && !q.get("w")){
+    try{
+      var sv=JSON.parse(localStorage.getItem("nuwwar_design")||"null");
+      if(sv && sv.items && sv.items.length){
+        var keep=sv.items.filter(function(it){ return FLOWERS[it.t] && FLOWERS[it.t].colors[it.c]; });
+        if(keep.length){ state.items=keep; if(WRAPS[sv.wrap]) state.wrap=sv.wrap; state.saved=true; }
+      }
+    }catch(e){}
+  }
 
   var dateEl=$("fDate");
   if(dateEl){
