@@ -535,6 +535,12 @@
     border-bottom:1px solid rgba(58,18,38,.07);font-size:13.5px;font-weight:500;color:#4a2438}
   .cline:last-child{border-bottom:0}
   .cline b{font-weight:800;color:#b2145a;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cline .nm{flex:1 1 auto;min-width:0}
+  .cline .qty{display:flex;align-items:center;gap:2px;flex:0 0 auto;background:rgba(58,18,38,.05);border-radius:11px;padding:2px}
+  .cline .qty button{width:24px;height:24px;border:0;border-radius:9px;background:#fff;color:#7a2745;font:inherit;
+    font-size:15px;line-height:1;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(60,20,30,.12)}
+  .cline .qty button:active{transform:scale(.94)}
+  .cline .qty i{font-style:normal;min-width:16px;text-align:center;font-size:12.5px;font-weight:700;color:#4a2438}
   .cempty{padding:22px 0;text-align:center;color:#9b7c89;font-size:13px}
   .ctot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:13px;
     border-top:1px dashed rgba(58,18,38,.16);font-size:17px;font-weight:800;color:#2e0d1d}
@@ -725,9 +731,13 @@
     $("cartPlate").textContent = n ? total(c)+" ج.م" : "العربية";
     var box=$("cartLines"); box.innerHTML="";
     if(!c.length){ box.innerHTML='<div class="cempty">العربية فاضية — اختار باكو من العربية أو صمّم واحد بنفسك</div>'; }
-    else c.forEach(function(x){
+    else c.forEach(function(x,idx){
       var d=document.createElement("div"); d.className="cline";
-      d.innerHTML='<span>'+x.name+(x.qty>1?' ×'+x.qty:'')+'</span><b>'+(x.price*x.qty)+' ج.م</b>';
+      d.innerHTML='<span class="nm">'+x.name+'</span>'+
+        '<span class="qty"><button type="button" data-i="'+idx+'" data-d="-1" aria-label="أقل">−</button>'+
+        '<i>'+x.qty+'</i>'+
+        '<button type="button" data-i="'+idx+'" data-d="1" aria-label="أكتر">+</button></span>'+
+        '<b>'+(x.price*x.qty)+' ج.م</b>';
       box.appendChild(d);
     });
     $("cartTotal").textContent=total(c)+" ج.م";
@@ -741,6 +751,16 @@
     setCart(c);
     $("sheet").hidden=true;
     if($("cartOpen").animate) $("cartOpen").animate([{transform:"scale(1)"},{transform:"scale(1.14)"},{transform:"scale(1)"}],{duration:320});
+  });
+
+  $("cartLines").addEventListener("click",function(ev){
+    var b=ev.target.closest("button[data-i]"); if(!b) return;
+    ev.stopPropagation();
+    var c=cart(), i=+b.dataset.i, d=+b.dataset.d;
+    if(!c[i]) return;
+    c[i].qty+=d;
+    if(c[i].qty<=0) c.splice(i,1);
+    setCart(c); paintCart();
   });
 
   $("cartOpen").addEventListener("click",function(){ paintCart(); $("cartPanel").hidden=false; });
