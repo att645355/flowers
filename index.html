@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#8fc6ef" />
+<link rel="preload" as="image" href="images/sky.webp" fetchpriority="high" />
+<link rel="preload" as="image" href="images/tree-wide.webp" />
 <title>نُوّار — ورد طبيعي</title>
 <style>
   :root{
@@ -379,6 +381,16 @@
     .rack{left:2.5%;top:auto;bottom:calc(26px + env(safe-area-inset-bottom,0px));height:34%;translate:0 0}
     .rackhint{font-size:9.5px;padding:4px 9px;bottom:calc(100% + 2px)}
   }
+
+  /* ---------- boot veil ---------- */
+  .boot{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;
+    background:radial-gradient(120% 90% at 50% 30%,#fffdfb,#fff2ea 70%,#ffe9df);
+    transition:opacity .5s ease,visibility .5s ease}
+  .boot span{font-size:22px;font-weight:800;letter-spacing:3px;color:#8a2a4c;opacity:.85;
+    animation:bootpulse 1.4s ease-in-out infinite}
+  .boot.off{opacity:0;visibility:hidden}
+  @keyframes bootpulse{0%,100%{opacity:.45}50%{opacity:.95}}
+  body.noanim .boot span{animation:none}
 </style>
 <style>
   /* ---------- page 1: his gold cart, stocked ---------- */
@@ -532,6 +544,7 @@
 
 </head>
 <body>
+<div class="boot" id="boot" aria-hidden="true"><span>نُوّار</span></div>
 <header class="topbar">
   <div class="homebar">
     <button class="designbtn" id="designBtn">صمّم باكو الورد</button>
@@ -740,6 +753,17 @@
 
   buildCart();
   paintCart();
+})();
+</script>
+
+<script>
+(function(){
+  var b=document.getElementById("boot");
+  if(!b) return;
+  var off=function(){ b.classList.add("off"); setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); },700); };
+  var done=false, fire=function(){ if(done) return; done=true; off(); };
+  window.addEventListener("load", function(){ setTimeout(fire, 220); });
+  setTimeout(fire, 2200);
 })();
 </script>
 </body>
