@@ -261,6 +261,7 @@
   .menu button{border:0;background:transparent;text-align:right;font:inherit;font-size:13px;color:#4a2330;
     padding:10px 12px;border-radius:11px;cursor:pointer}
   .menu button:hover{background:rgba(255,61,146,.10)}
+  .menu button[disabled]{opacity:.4;cursor:default;background:none}
 
   /* ---------- total pill (in the header) ---------- */
   /* the total sits on the header as plain text: no pill, no chip, no plate */
@@ -452,6 +453,7 @@
   <div class="more">
     <button class="dots" id="moreBtn" aria-label="المزيد" aria-expanded="false" aria-haspopup="true">⋯</button>
     <div class="menu" id="moreMenu" hidden>
+      <button type="button" data-act="undo">تراجع عن آخر وردة</button>
       <button type="button" data-act="save">حفظ النموذج</button>
       <button type="button" data-act="image">تحميله كصورة</button>
     </div>
@@ -800,7 +802,7 @@
   }
   function render(){
     if(qtyEl) qtyEl.textContent = state.items.length;
-    priceEl.textContent = price() + " ج.م";
+    priceEl.textContent = state.items.length ? price() + " ج.م" : "—";
     setWrap(state.wrap);
     buildBouquet();
     sizeRack();
@@ -1246,6 +1248,8 @@
       var open=moreMenu.hidden;
       moreMenu.hidden=!open;
       moreBtn.setAttribute("aria-expanded", String(open));
+      var u=moreMenu.querySelector('[data-act="undo"]');
+      if(u) u.disabled=!state.items.length;
     };
     document.addEventListener("click", function(ev){
       if(!moreMenu.hidden && !moreMenu.contains(ev.target) && ev.target!==moreBtn) closeMenu();
@@ -1259,6 +1263,9 @@
           setTimeout(function(){ b.textContent=lab; b.disabled=false; }, 1800);
           closeMenu();
         } else { b.textContent="ضيف وردة الأول"; setTimeout(function(){ b.textContent="حفظ النموذج"; }, 1600); }
+      }
+      else if(b.dataset.act==="undo"){
+        if(state.items.length){ state.items.pop(); render(); }
       }
       else if(b.dataset.act==="image"){ downloadBouquet(); }
     });
