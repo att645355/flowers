@@ -489,7 +489,6 @@
     kraft:{name:"كرافت", file:"flowers/wrap-kraft", tint:"#d3b283", cost:20},
     black:{name:"أسود",  file:"flowers/wrap-black", tint:"#2a2a30", cost:30},
     pink: {name:"وردي",  file:"flowers/wrap-pink",  tint:"#f7a8c6", cost:30},
-    clear:{name:"شفاف",  file:"flowers/wrap-clear3", tint:"#dbeaf0", cost:40},
     none: {name:"بدون غلاف", file:null, tint:"", cost:0}
   };
   var DELIVERY = 30, SERVICE = 10;
@@ -755,12 +754,12 @@
   function roseURL(t,c){ return 'url("images/flowers/'+FLOWERS[t].colors[c].file+'.png")'; }
   function cupURL(t,c){ return 'url("images/flowers/'+FLOWERS[t].colors[c].file+'-bloom.png")'; }
 
-  var STAND_ROWS=[0.150,0.368,0.586], STAND_COLS=[0.140,0.320,0.500,0.680,0.860],
+  var STAND_ROWS=[0.150,0.368,0.586], STAND_COLS=[0.152,0.326,0.500,0.674,0.848],
       STAND_CS=[1,0.95,0.90,0.85,0.80];
   function buildRack(){
     var hint=rackEl.querySelector(".rackhint");
     rackEl.innerHTML="";
-    var types=Object.keys(FLOWERS), cw=0.152, ch=0.207;
+    var types=Object.keys(FLOWERS), cw=0.170, ch=0.238;
     STAND_ROWS.forEach(function(ty,ri){
       if(ri>=2) return;
       STAND_COLS.forEach(function(cx,ci){
@@ -789,8 +788,9 @@
         rackEl.appendChild(slot);
       });
     });
+    if(!WRAPS[state.wrap]) state.wrap="kraft";
     var pp=document.createElement("div"); pp.className="papers";
-    ["kraft","black","pink","clear"].forEach(function(k){
+    ["kraft","black","pink"].forEach(function(k){
       var d=document.createElement("div"); d.className="paper"; d.dataset.wrap=k;
       d.style.backgroundImage='url("images/'+WRAPS[k].file+'.webp")';
       d.setAttribute("role","button"); d.setAttribute("aria-label","غلاف "+WRAPS[k].name);
