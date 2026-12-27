@@ -377,881 +377,243 @@
     .rackhint{font-size:9.5px;padding:4px 9px;bottom:calc(100% + 2px)}
   }
 </style>
+<style>
+  /* ---------- home page: the stand with ready-made bouquets ---------- */
+  .topbar{gap:8px}
+  .homebar{display:flex;align-items:center;gap:10px;width:100%}
+  .designbtn{
+    border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13.5px;color:#fff;
+    padding:10px 15px;border-radius:14px;
+    background:linear-gradient(160deg,#ff5fa2,#e01f6d);
+    box-shadow:0 8px 18px rgba(190,20,90,.35), inset 0 1px 0 rgba(255,255,255,.4);
+    white-space:nowrap;
+  }
+  .designbtn:active{transform:translateY(1px)}
+  .cartbtn{
+    position:relative;border:0;background:none;cursor:pointer;width:52px;height:52px;padding:0;
+    display:grid;place-items:center;
+  }
+  .cartbtn img{width:100%;height:100%;object-fit:contain;display:block;
+    filter:drop-shadow(0 5px 8px rgba(30,50,20,.35))}
+  .cartbtn .cnt{
+    position:absolute;top:-5px;left:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;
+    background:#e01f6d;color:#fff;font-size:11.5px;font-weight:800;line-height:19px;text-align:center;
+    box-shadow:0 3px 8px rgba(160,10,70,.5);font-style:normal;
+  }
+  .cartbtn .cnt[hidden]{display:none}
+  .hud{margin-inline-start:auto}
+
+  .standwrap{
+    position:absolute;left:50%;bottom:4%;translate:-50% 0;width:min(80%,400px);
+    aspect-ratio:1086/1448;z-index:4;
+  }
+  .standframe{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:6;pointer-events:none;
+    filter:drop-shadow(0 18px 26px rgba(10,24,6,.45));
+  }
+  .rb{
+    position:absolute;width:25%;aspect-ratio:0.73;cursor:pointer;z-index:7;
+    transition:transform .26s cubic-bezier(.2,.9,.25,1),filter .26s ease;
+    filter:drop-shadow(0 8px 12px rgba(14,28,8,.35));
+  }
+  .rb:hover,.rb:focus-visible{transform:translateY(-5px) scale(1.04);outline:none}
+  .rb.sel{transform:translateY(-7px) scale(1.06);filter:drop-shadow(0 10px 18px rgba(255,61,146,.55))}
+  .rb .rbl{position:absolute;z-index:1;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(24,10,16,.4))}
+  .rb::after{content:"";position:absolute;left:8%;right:8%;bottom:-2%;height:5%;border-radius:50%;z-index:0;
+    background:radial-gradient(50% 100% at 50% 50%, rgba(12,26,4,.55), rgba(12,26,4,.18) 60%, transparent 82%);filter:blur(2px)}
+  .rb .rbw{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,244,248,.99));
+    border-radius:24px 24px 0 0;box-shadow:0 -14px 34px rgba(40,20,30,.28);
+    transform:translateY(0);transition:transform .3s cubic-bezier(.2,.9,.25,1);
+  }
+  .sheet[hidden]{display:none}
+  .sheet .row{display:flex;gap:14px;align-items:center}
+  .sheet .prev{width:96px;height:132px;flex:0 0 auto;position:relative}
+  .sheet .prev .rbl{position:absolute;z-index:1}
+  .sheet .prev .rbw{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+  .sheet h3{margin:0 0 4px;font-size:16px;color:#3a1226}
+  .sheet p{margin:0;font-size:12.5px;color:#7a5b68;line-height:1.5}
+  .sheet .pr{margin-top:6px;font-size:15px;font-weight:800;color:#c8175e}
+  .sheet .acts{display:flex;gap:9px;margin-top:14px}
+  .sheet .acts button{flex:1;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
+  .addbtn{background:linear-gradient(160deg,#ff5fa2,#e01f6d);color:#fff;box-shadow:0 8px 18px rgba(190,20,90,.32)}
+  .closebtn{background:#f2e6ec;color:#6b3a52;flex:0 0 92px!important}
+
+  .cartpanel{
+    position:fixed;left:0;right:0;top:0;bottom:0;z-index:70;display:grid;place-items:end center;
+    background:rgba(28,14,22,.34);backdrop-filter:blur(3px);
+  }
+  .cartpanel[hidden]{display:none}
+  .cartbox{
+    width:100%;max-width:460px;background:#fff;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -16px 40px rgba(40,20,30,.32);
+  }
+  .cartbox h3{margin:0 0 10px;font-size:16px;color:#3a1226}
+  .cline{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f2e6ec;font-size:13.5px;color:#4a2438}
+  .cline b{font-weight:800;color:#c8175e;white-space:nowrap}
+  .cempty{padding:18px 0;text-align:center;color:#9b7c89;font-size:13px}
+  .ctot{display:flex;justify-content:space-between;margin-top:12px;font-size:15px;font-weight:800;color:#3a1226}
+  .cartbox .acts{display:flex;gap:9px;margin-top:14px}
+  .cartbox .acts button{flex:1;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+</style>
+
 </head>
 <body>
 <header class="topbar">
-  <button class="cta topbtn" id="confirmBtn" disabled>تأكيد الطلب</button>
-  <div class="more">
-    <button class="dots" id="moreBtn" aria-label="المزيد" aria-expanded="false" aria-haspopup="true">⋯</button>
-    <div class="menu" id="moreMenu" hidden>
-      <button type="button" data-act="save">حفظ النموذج</button>
-      <button type="button" data-act="image">تحميله كصورة</button>
-    </div>
-  </div>
-  <div class="hud" id="panel">
-    <div class="price"><small>الإجمالي</small><b id="price">—</b></div>
+  <div class="homebar">
+    <button class="designbtn" id="designBtn">صمّم باكو الورد</button>
+    <button class="cartbtn" id="cartBtn" aria-label="السلة">
+      <img src="images/cart-basket.png" alt="" />
+      <i class="cnt" id="cartCount" hidden>0</i>
+    </button>
+    <div class="hud" id="panel"><div class="price"><small>الإجمالي</small><b id="price">—</b></div></div>
   </div>
 </header>
+
 <div class="scene">
   <div class="sky"></div>
   <img class="tree wide" src="images/tree-wide.webp" alt="" aria-hidden="true" />
-  <canvas id="wind" aria-hidden="true"></canvas>
   <div class="sun"></div>
   <div class="veil"></div>
 
-  <div class="stage">
-    <div class="halo"></div>
-    <div class="bouquet" id="bouquet">
-      <div class="shadow"></div>
-      <div class="stems" id="stems"></div>
-      <img class="wrapimg" id="wrapA" src="images/flowers/wrap-kraft.webp" alt="" aria-hidden="true" />
-      <img class="wrapimg" id="wrapB" src="images/flowers/wrap-kraft.webp" alt="" aria-hidden="true" style="opacity:0" />
-      <img class="wrapimg wrapfront" id="wrapF" src="images/flowers/wrap-kraft.webp" alt="" aria-hidden="true" />
-      <div class="roses" id="roses"></div>
-      <div class="tie" id="tie" hidden><i></i><u class="l"></u><u class="r"></u><b></b></div>
-      <div class="mouthshade"></div>
-      <div class="mouthglow"></div>
-    </div>
-    <div class="rack" id="rack"><div class="rackhint">اسحب وردة من الرف وحطها في الباكو</div></div>
+  <div class="standwrap" id="standWrap">
+    <img class="standframe" src="images/stand/frame.png" alt="" aria-hidden="true" />
   </div>
+</div>
 
-  <!-- ================= checkout page ================= -->
-  <main class="page" id="pageCheckout" hidden>
-    <div class="sheet">
-      <button class="back" id="backDesign">رجوع للتصميم</button>
-      <h2 class="vtitle">تأكيد الطلب</h2>
-      <p class="vsub">راجع التفاصيل واختار طريقة الدفع</p>
-
-      <div class="card">
-        <h3>البوكيه</h3>
-        <div class="sumline"><span id="sumText">—</span><b id="sumPrice">—</b></div>
-        <div class="line"><span>الغلاف</span><b id="sumWrap">—</b></div>
-      </div>
-
-      <div class="card">
-        <h3>تفاصيل السعر</h3>
-        <div id="priceRows"></div>
-        <div class="couponrow">
-          <input id="couponInput" placeholder="كود الكوبون" />
-          <button id="couponBtn">تطبيق</button>
-        </div>
-        <p class="err" id="couponMsg"></p>
-        <div class="line total"><span>الإجمالي</span><b id="grandTotal">—</b></div>
-      </div>
-
-      <div class="card">
-        <h3>طريقة الدفع</h3>
-        <div class="paychips" id="payChips"></div>
-      </div>
-
-      <div class="card">
-        <h3>بيانات التوصيل</h3>
-        <label class="fld"><span>الاسم</span><input id="fName" autocomplete="name" placeholder="اسمك"></label>
-        <div class="row2">
-          <label class="fld"><span>الموبايل</span><input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
-          <label class="fld"><span>يوم التوصيل</span><input id="fDate" type="date"></label>
-        </div>
-        <label class="fld"><span>العنوان</span><input id="fAddr" autocomplete="street-address" placeholder="المدينة، الشارع، رقم العمارة"></label>
-        <label class="fld"><span>كارت إهداء (اختياري)</span><input id="fNote" placeholder="اكتب رسالة تروح مع الورد"></label>
-        <p class="err" id="err"></p>
-      </div>
-
-      <button class="cta wide" id="placeBtn">تأكيد الطلب</button>
+<div class="sheet" id="sheet" hidden>
+  <div class="row">
+    <div class="prev" id="sheetPrev"></div>
+    <div>
+      <h3 id="sheetName"></h3>
+      <p id="sheetDesc"></p>
+      <div class="pr" id="sheetPrice"></div>
     </div>
-  </main>
+  </div>
+  <div class="acts">
+    <button class="addbtn" id="addBtn">أضف للسلة</button>
+    <button class="closebtn" id="closeBtn">تمام</button>
+  </div>
+</div>
 
-  <main class="page" id="pageDone" hidden>
-    <div class="sheet">
-      <div class="done">
-        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 7"/></svg></div>
-        <h2 class="vtitle">تم استلام طلبك</h2>
-        <p class="vsub">هنكلمك على الموبايل لتأكيد المعاد</p>
-        <div class="num" id="orderNum">—</div>
-        <div class="sumline"><span id="doneText">—</span><b id="donePrice">—</b></div>
-        <button class="cta wide" id="againBtn">اطلب بوكيه تاني</button>
-      </div>
+<div class="cartpanel" id="cartPanel" hidden>
+  <div class="cartbox">
+    <h3>السلة</h3>
+    <div id="cartLines"></div>
+    <div class="ctot"><span>الإجمالي</span><span id="cartTotal">—</span></div>
+    <div class="acts">
+      <button class="addbtn" id="confirmBtn">تأكيد الطلب</button>
+      <button class="closebtn" id="cartClose">رجوع</button>
     </div>
-  </main>
+  </div>
 </div>
 
 <script>
 (function(){
-  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  var RED={file:"rose-red",bloom:"rose-red-bloom.png",name:"أحمر",price:45};
+  var WHITE={file:"rose-white",bloom:"rose-white-bloom.png",name:"أبيض",price:45};
+  var WRAPS={kraft:{file:"wrap-kraft",name:"كرافت",cost:20},black:{file:"wrap-black",name:"أسود",cost:30},pink:{file:"wrap-pink",name:"وردي",cost:30}};
 
-  /* ---------------- catalogue ---------------- */
-  var FLOWERS = {
-    white:{ name:"أبيض", price:25, scale:1.00,
-      colors:{ white:{name:"أبيض", file:"rose-white", tint:"#f6efe6", b:1.00, ar:0.532} } },
-    red:  { name:"أحمر", price:25, scale:1.00,
-      colors:{ red:{name:"أحمر", file:"rose-red", tint:"#c3122f", b:1.00, ar:0.503} } }
-  };
-  var WRAPS = {
-    kraft:{name:"كرافت", file:"flowers/wrap-kraft", tint:"#d3b283", cost:20},
-    black:{name:"أسود",  file:"flowers/wrap-black", tint:"#2a2a30", cost:30},
-    pink: {name:"وردي",  file:"flowers/wrap-pink",  tint:"#f7a8c6", cost:30},
-    none: {name:"بدون غلاف", file:null, tint:"", cost:0}
-  };
-  var DELIVERY = 30, SERVICE = 10;
-  var COUPONS = { "NUWAR10":{type:"pct", val:10}, "WELCOME50":{type:"flat", val:50} };
-  var PAYMENTS = { cash:{name:"كاش عند الاستلام"}, insta:{name:"إنستاباي"}, voda:{name:"فودافون كاش"} };
+  /* the ready-made bouquets on the stand. names and contents are placeholders
+     until he gives the real list. */
+  var PRODUCTS=[
+    {id:"p1",name:"باكو كلاسيك",wrap:"kraft",rose:RED,count:3},
+    {id:"p2",name:"باكو أبيض",wrap:"kraft",rose:WHITE,count:3},
+    {id:"p3",name:"باكو أسود",wrap:"black",rose:RED,count:3},
+    {id:"p4",name:"باكو وردي",wrap:"pink",rose:WHITE,count:3},
+    {id:"p5",name:"باكو قلب",wrap:"kraft",rose:RED,count:5},
+    {id:"p6",name:"باكو صغير",wrap:"kraft",rose:RED,count:1}
+  ];
+  function priceOf(p){ return p.count*p.rose.price + WRAPS[p.wrap].cost; }
 
-  var state = {
-    wrap:"kraft",
-    type:"red",
-    color:{ white:"white", red:"red" },
-    items:[],                 // [{t:"rose",c:"red"}, ...]
-    pay:"cash",
-    coupon:null,
-    saved:false
-  };
-
-  var $ = function(id){ return document.getElementById(id); };
-  var bouquet=$("bouquet"), rosesEl=$("roses"), stemsEl=$("stems"), tieEl=$("tie");
-  var qtyEl=$("qty"), priceEl=$("price"), mainBtn=$("confirmBtn");
-  var wrapA=$("wrapA"), wrapB=$("wrapB"), wrapF=$("wrapF"), front=0, MOUTH=30;
-  var rackEl=$("rack");
-
-  /* ---------------- bouquet layout ---------------- */
-  function layout(n){
-    if(n<=0) return [];
-    if(n===1) return [{x:0,y:0,s:1,z:200,rot:-4,b:1}];
-    var pts=[], GOLD=2.399963229728653, spread=Math.min(1.08,Math.sqrt(n/7));
-    for(var i=0;i<n;i++){
-      var t=(i+0.62)/n, r=Math.sqrt(t), a=i*GOLD;
-      var x=Math.cos(a)*r*0.300*spread + Math.sin(i*12.99)*0.010;
-      var y=Math.sin(a)*r*0.160*spread + Math.cos(i*7.23)*0.008;
-      var depth=(y/(0.160*spread)+1)/2;
-      pts.push({ x:x, y:y, s:0.86+depth*0.18, z:100+Math.round(depth*80),
-                 rot:Math.sin(i*3.7)*10+Math.cos(i*1.9)*5, b:0.74+depth*0.32 });
-    }
-    return pts;
-  }
-  /* the single rose, in the geometry he approved: the full photographed rose
-     (bloom, stem and leaves in one shot) standing in the wrap's mouth, its
-     stem running down to the front flaps' crossing where the paper covers it.
-     Numbers are fractions of the paper, measured off that still. */
-  var SINGLE={ red:{fw:0.5063,bh:0.285,ar:1.8795}, white:{fw:0.5458,bh:0.278,ar:1.9895} };
-  function paperBase(){
-    var p=document.createElement("i");
-    p.style.cssText="position:absolute;left:-9999px;top:0;width:var(--bw);height:0;visibility:hidden";
-    document.body.appendChild(p);
-    var w=p.offsetWidth; p.parentNode.removeChild(p); return w;
-  }
-  function singleRose(W,H,ws){
-    var it=state.items[0], cfg=cfgOf(it), S=SINGLE[it.c]||SINGLE.red;
-    var pTop=H*(1-ws), phS=H*ws;
-    var pwS=phS*(841/1150)*0.92;              /* the paper's width on screen */
-    var notchY=pTop+0.130*phS;                /* the V between the paper's points */
-    var fullW=S.fw*pwS, fullH=fullW*S.ar;
-    var by=notchY+0.075*pwS;                  /* the bloom's base sits on the mouth */
-    var top=by-S.bh*fullH, left=W/2-fullW/2;
-    var d=document.createElement("div");
-    d.className="rose";
-    d.style.backgroundImage='url("images/flowers/'+cfg.file+'.png")';
-    d.style.width=fullW.toFixed(1)+"px"; d.style.height=fullH.toFixed(1)+"px";
-    d.style.left=left.toFixed(1)+"px"; d.style.top=top.toFixed(1)+"px";
-    d.style.zIndex=120; d.style.transformOrigin="50% 100%"; d.style.transform="none";
-    d.style.filter="saturate(1.02) drop-shadow(0 6px 10px rgba(24,8,12,.34))";
-    rosesEl.appendChild(d);
-  }
-
-  function headHeight(W,n){ return W*(n<=1?0.50:Math.max(0.155,0.400-0.0125*(n-2))); }
-  function cfgOf(it){ return FLOWERS[it.t].colors[it.c]; }
-
-  function buildBouquet(){
-    var n=state.items.length;
-    var bs = n<=0?0.62 : n===1?0.80 : n===2?0.84 : n===3?0.88 : n<=5?0.94 : 1;
-    bouquet.style.setProperty("--bs", bs);
-    /* measure the box at its final size: clientWidth is mid-transition right
-       after --bs changes, which would leave everything placed off-centre */
-    var W=paperBase()*bs, H=W*1.344;
-    var ws = n<=1?0.66 : n===2?0.70 : n===3?0.74 : n<=5?0.80 : n<=7?0.86 : n<=9?0.90 : 0.94;
-    bouquet.style.setProperty("--ws", ws);
-    MOUTH = ((1-ws) + ws*0.055)*100;              /* paper rim, % of the bouquet box */
-    var mouthPx = MOUTH/100*H;
-    rosesEl.innerHTML=""; stemsEl.innerHTML="";
-    /* the single rose is built to the approved still: the paper's front flap
-       covers the stem from the crossing point down, so the stem is visible in
-       the mouth and hidden behind the paper, never drawn over it */
-    [wrapA,wrapB,wrapF].forEach(function(el){ if(el) el.style.transform=""; });
-    var clipPct = n===1 ? ((1-ws)+0.377*ws)*100 : MOUTH;
-    if(wrapF) wrapF.style.clipPath="inset("+clipPct.toFixed(2)+"% 0 0 0)";
-    if(n<=0){ tieEl.hidden=true; return; }
-    if(n===1){ singleRose(W,H,ws); tieEl.hidden=true; return; }
-
-    /* stems are always there: kraft hides them, the clear plastic shows them */
-    var bd=document.createElement("div"); bd.className="bundle";
-    bd.style.top=(mouthPx-2)+"px"; bd.style.bottom="auto";
-    bd.style.height=Math.max(H*0.45,(H-mouthPx)*0.92)+"px";
-    stemsEl.appendChild(bd);
-    ["a","b","c"].forEach(function(k){
-      var lf=document.createElement("span"); lf.className="lf "+k; stemsEl.appendChild(lf);
+  function compose(el,p,blooms){
+    el.innerHTML="";
+    var spots=blooms||[[4,-16,42],[29,-23,46],[58,-14,42]];
+    spots.forEach(function(s,i){
+      var im=document.createElement("img");
+      im.className="rbl"; im.src="images/flowers/"+p.rose.bloom; im.alt="";
+      im.style.left=s[0]+"%"; im.style.top=s[1]+"%"; im.style.width=s[2]+"%";
+      im.style.zIndex=i===1?2:1;
+      el.appendChild(im);
     });
-
-    /* ---- bunch as a real hand-tied dome ---- */
-    var kx   = Math.min(1.05, 0.22 + 0.070*n);           /* dome half-width, in head widths */
-    var headH= Math.min(W*0.52, (W*ws*1.02)/(2*kx+1));   /* heads sized so the bunch fills the paper mouth */
-    var rx   = kx*headH;
-    var rise = headH*(n<=3 ? 0.24 : 0.42 + 0.035*Math.min(n,12));  /* low dome, not a tower */
-    var baseY= mouthPx + headH*(n<=1?0.52 : n<=3?0.46 : 0.40);     /* heads sit down inside the paper */
-    var pts=[];
-    for(var i=0;i<n;i++){
-      if(n===1){ pts.push({x:0,y:baseY,dep:1,r:0,s:1,rot:0}); break; }
-      var rr=Math.sqrt((i+0.5)/n), a=i*2.39996+0.7;      /* golden angle spiral over the dome */
-      var th=rr*1.30;                                     /* 0 = apex, 1 = outer ring */
-      var ux=Math.sin(th)*Math.cos(a), dep=Math.cos(a);   /* dep +1 front, -1 back */
-      pts.push({ x:ux*rx, y:baseY - rise*Math.cos(th), dep:dep, r:rr,
-                 s:0.88+0.16*((dep+1)/2),
-                 rot:ux*(8+17*rr) });                     /* outer ring tilts outwards */
-    }
-    /* paint top/back first, bottom/front last: front heads hide the back ones */
-    pts.sort(function(p1,q1){ return (p1.y-p1.dep*headH*0.35) - (q1.y-q1.dep*headH*0.35); });
-    pts.forEach(function(p,i){
-      var it=state.items[i]||state.items[0], F=FLOWERS[it.t], cfg=cfgOf(it), ar=cfg.cup||1;
-      var hpx=headH*p.s*F.scale, wpx=hpx*ar, cx=W/2+p.x;
-      var z=100+Math.round((p.y/H)*90);
-      var sh=document.createElement("div"); sh.className="hsh";
-      sh.style.width=(wpx*1.02)+"px"; sh.style.height=(hpx*0.9)+"px";
-      sh.style.left=(cx-wpx*0.51)+"px"; sh.style.top=(p.y-hpx*0.84)+"px";
-      sh.style.zIndex=z-1;
-      rosesEl.appendChild(sh);
-      var d=document.createElement("div");
-      d.className="rose";
-      d.style.backgroundImage=cupURL(it.t,it.c);
-      d.style.height=hpx.toFixed(1)+"px"; d.style.width=wpx.toFixed(1)+"px";
-      d.style.left=(cx-wpx/2).toFixed(1)+"px";
-      d.style.top=(p.y-hpx).toFixed(1)+"px";
-      d.style.zIndex=z;
-      d.style.transformOrigin="50% 78%";
-      d.style.transform="rotate("+p.rot.toFixed(1)+"deg)";
-      var bright=(0.72+0.28*((p.dep+1)/2))*cfg.b;
-      var blur=(p.dep<-0.25)?(" blur("+((-0.25-p.dep)*0.9).toFixed(2)+"px)"):"";
-      d.style.filter="brightness("+bright.toFixed(2)+") saturate("+(0.90+0.14*((p.dep+1)/2)).toFixed(2)+")"+blur
-        +" drop-shadow(0 4px 6px rgba(24,8,12,.38))";
-      d.style.animationDelay=(i*0.04)+"s";
-      rosesEl.appendChild(d);
-    });
-    tieEl.hidden=true;
+    var w=document.createElement("img");
+    w.className="rbw"; w.src="images/flowers/"+WRAPS[p.wrap].file+".webp"; w.alt="";
+    el.appendChild(w);
   }
 
-  /* ---------------- bouquet as an image ---------------- */
-  function loadImg(src){
-    return new Promise(function(res,rej){
-      var im=new Image(); im.onload=function(){ res(im); }; im.onerror=rej; im.src=src;
-    });
-  }
-  function bgURL(el){
-    var m=/url\("?([^")]+)"?\)/.exec(el.style.backgroundImage||"");
-    return m ? m[1] : null;
-  }
-  function composeBouquet(cb){
-    var heads=[].slice.call(rosesEl.children).filter(function(el){ return el.style.backgroundImage; });
-    if(!heads.length) return;
-    var b=bouquet.getBoundingClientRect(), S=2;
-    var cv=document.createElement("canvas");
-    cv.width=Math.round(b.width*S); cv.height=Math.round(b.height*S);
-    var cx=cv.getContext("2d");
-    var wrapSrc = state.wrap!=="none" ? "images/"+WRAPS[state.wrap].file+".webp" : null;
-    var urls={}; heads.forEach(function(el){ var u=bgURL(el); if(u) urls[u]=1; });
-    var list=Object.keys(urls); if(wrapSrc) list.push(wrapSrc);
-    Promise.all(list.map(function(u){ return loadImg(u).then(function(im){ return {u:u,im:im}; }); }))
-    .then(function(loaded){
-      var map={}; loaded.forEach(function(o){ map[o.u]=o.im; });
-      if(wrapSrc && map[wrapSrc]) cx.drawImage(map[wrapSrc],0,0,cv.width,cv.height);
-      heads.forEach(function(el){
-        var im=map[bgURL(el)]; if(!im) return;
-        var r=el.getBoundingClientRect();
-        var mx=(r.left+r.width/2-b.left)*S, my=(r.top+r.height/2-b.top)*S;
-        var w=el.offsetWidth*S, h=el.offsetHeight*S;
-        var rot=0;
-        try{ var m=new DOMMatrixReadOnly(getComputedStyle(el).transform); rot=Math.atan2(m.b,m.a); }catch(e){}
-        var br=(/brightness\(([\d.]+)\)/.exec(el.style.filter||"")||[0,1])[1];
-        cx.save();
-        cx.translate(mx,my); cx.rotate(rot);
-        if(cx.filter!==undefined) cx.filter="brightness("+br+")";
-        cx.drawImage(im,-w/2,-h/2,w,h);
-        cx.restore();
-      });
-      cb(cv);
-    }).catch(function(){});
-  }
-  function downloadBouquet(){
-    composeBouquet(function(cv){
-      cv.toBlob(function(blob){
-        if(!blob) return;
-        var a=document.createElement("a");
-        a.href=URL.createObjectURL(blob);
-        a.download="nuwwar-bouquet.png";
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
-      },"image/png");
+  var sel=null;
+  function buildStand(){
+    var wrap=$("standWrap");
+    var cols=[9,37.5,66], rows=[42.8,18.7];
+    PRODUCTS.forEach(function(p,i){
+      var b=document.createElement("div");
+      b.className="rb"; b.tabIndex=0; b.setAttribute("role","button");
+      b.setAttribute("aria-label",p.name);
+      b.style.left=cols[i%3]+"%";
+      b.style.bottom=rows[Math.floor(i/3)]+"%";
+      var spots=p.count>=5?[[0,-12,34],[22,-21,38],[45,-22,38],[67,-10,34]]:[[4,-16,42],[29,-23,46],[58,-14,42]];
+      compose(b,p,spots);
+      b.addEventListener("click",function(){ openSheet(p,b); });
+      b.addEventListener("keydown",function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openSheet(p,b);} });
+      wrap.appendChild(b);
     });
   }
 
-  function setWrap(key, instant){
-    var W=WRAPS[key];
-    var show = key!=="none";
-    wrapA.style.opacity = (show && front===0) ? 1 : 0;
-    wrapB.style.opacity = (show && front===1) ? 1 : 0;
-    if(wrapF) wrapF.style.opacity = show ? 1 : 0;
-    if(!show){ wrapA.style.opacity=0; wrapB.style.opacity=0; if(wrapF) wrapF.style.opacity=0; return; }
-    var src="images/"+W.file+".webp";
-    var a = front===1 ? wrapB : wrapA, b = front===1 ? wrapA : wrapB;
-    if(wrapF) wrapF.src=src;
-    if((a.getAttribute("src")||"").indexOf(src)>-1){ a.style.opacity=1; b.style.opacity=0; return; }
-    b.src=src;
-    var swap=function(){ b.style.opacity=1; a.style.opacity=0; front=1-front; };
-    if(instant){ b.style.transition="none"; swap(); setTimeout(function(){ b.style.transition=""; },30); }
-    else if(b.complete) setTimeout(swap,16); else b.onload=swap;
+  function openSheet(p,el){
+    [].forEach.call(document.querySelectorAll(".rb"),function(x){x.classList.remove("sel");});
+    if(el) el.classList.add("sel");
+    sel=p;
+    compose($("sheetPrev"),p,p.count>=5?[[0,-12,34],[22,-21,38],[45,-22,38],[67,-10,34]]:undefined);
+    $("sheetName").textContent=p.name;
+    $("sheetDesc").textContent=p.count+" ورد "+p.rose.name+" · غلاف "+WRAPS[p.wrap].name;
+    $("sheetPrice").textContent=priceOf(p)+" ج.م";
+    $("sheet").hidden=false;
   }
+  $("closeBtn").addEventListener("click",function(){ $("sheet").hidden=true; });
 
-  function price(){
-    var s=0;
-    state.items.forEach(function(it){ s+=FLOWERS[it.t].price; });
-    return s + WRAPS[state.wrap].cost;
-  }
-  function render(){
-    if(qtyEl) qtyEl.textContent = state.items.length;
-    priceEl.textContent = price() + " ج.م";
-    setWrap(state.wrap);
-    buildBouquet();
-    sizeRack();
-    if(mainBtn) mainBtn.disabled = state.items.length===0;
-    fitPanel();
-  }
+  /* ---- cart: one for the whole site ---- */
+  function cart(){ try{ return JSON.parse(localStorage.getItem("nuwwar_cart")||"[]"); }catch(e){ return []; } }
+  function setCart(c){ localStorage.setItem("nuwwar_cart",JSON.stringify(c)); paintCart(); }
+  function total(c){ return c.reduce(function(s,x){ return s+x.price*x.qty; },0); }
 
-  /* ---------------- chips ---------------- */
-  function chipRow(host, map, isOn, onPick, swatch){
-    if(!host) return;
-    host.innerHTML="";
-    Object.keys(map).forEach(function(k){
-      var cfg=map[k], b=document.createElement("button");
-      b.className="chip"; b.setAttribute("aria-pressed", String(isOn(k)));
-      if(swatch){
-        var s=document.createElement("span");
-        s.className="sw"+(cfg.tint?"":" none"); if(cfg.tint) s.style.background=cfg.tint;
-        b.appendChild(s);
-      }
-      b.appendChild(document.createTextNode(cfg.name));
-      b.onclick=function(){ onPick(k); };
-      host.appendChild(b);
+  function paintCart(){
+    var c=cart(), n=c.reduce(function(s,x){return s+x.qty;},0);
+    $("cartCount").textContent=n; $("cartCount").hidden=n===0;
+    $("price").textContent=n?total(c)+" ج.م":"—";
+    var box=$("cartLines"); box.innerHTML="";
+    if(!c.length){ box.innerHTML='<div class="cempty">السلة فاضية — اختار باكو من الرف أو صمّم واحد بنفسك</div>'; }
+    else c.forEach(function(x){
+      var d=document.createElement("div"); d.className="cline";
+      d.innerHTML='<span>'+x.name+(x.qty>1?' ×'+x.qty:'')+'</span><b>'+(x.price*x.qty)+' ج.م</b>';
+      box.appendChild(d);
     });
-  }
-  function drawWrapChips(){
-    chipRow($("wrapChips"), WRAPS, function(k){ return state.wrap===k; },
-      function(k){ state.wrap=k; drawWrapChips(); render(); }, true);
-  }
-  function drawTypeChips(){
-    chipRow($("typeChips"), FLOWERS, function(k){ return state.type===k; },
-      function(k){ state.type=k; drawTypeChips(); drawColorChips(); sizeRack(); }, false);
-  }
-  function drawColorChips(){
-    var F=FLOWERS[state.type];
-    chipRow($("colorChips"), F.colors, function(k){ return state.color[state.type]===k; },
-      function(k){ state.color[state.type]=k; drawColorChips(); sizeRack(); }, true);
+    $("cartTotal").textContent=total(c)+" ج.م";
   }
 
-  /* ---------------- rack + drag ---------------- */
-  function roseURL(t,c){ return 'url("images/flowers/'+FLOWERS[t].colors[c].file+'.png")'; }
-  function cupURL(t,c){ return 'url("images/flowers/'+FLOWERS[t].colors[c].file+'-bloom.png")'; }
-
-  var STAND_ROWS=[0.150,0.368,0.586], STAND_COLS=[0.152,0.326,0.500,0.674,0.848],
-      STAND_CS=[1,0.95,0.90,0.85,0.80];
-  function buildRack(){
-    var hint=rackEl.querySelector(".rackhint");
-    rackEl.innerHTML="";
-    var types=Object.keys(FLOWERS), cw=0.170, ch=0.238;
-    STAND_ROWS.forEach(function(ty,ri){
-      if(ri>=2) return;
-      STAND_COLS.forEach(function(cx,ci){
-        var t=types[(ri*2+ci)%types.length];
-        var slot=document.createElement("div");
-        slot.className="slot"; slot.dataset.type=t;
-        slot.style.left=((cx-cw/2)*100).toFixed(2)+"%";
-        slot.style.top=((ty+ci*0.005)*100).toFixed(2)+"%";
-        slot.style.width=(cw*100).toFixed(2)+"%";
-        slot.style.height=(ch*100).toFixed(2)+"%";
-        slot.style.transform="scale("+STAND_CS[ci]+")";
-        var cu=document.createElement("div"); cu.className="coneunder";
-        cu.style.backgroundImage='url("images/stand/cone.png")';
-        slot.appendChild(cu);
-        var cone=document.createElement("img");
-        cone.className="cone"; cone.src="images/stand/cone.png"; cone.alt="";
-        slot.appendChild(cone);
-        var r=document.createElement("div");
-        r.className="rackrose"; r.dataset.type=t;
-        r.setAttribute("role","button"); r.setAttribute("aria-label","اسحب "+FLOWERS[t].name);
-        var mf=document.createElement("i"); mf.className="mouthfill"; r.appendChild(mf);
-        for(var k=0;k<5;k++){ var hd=document.createElement("i"); hd.className="bh bh"+k;
-          hd.dataset.rot=String(HEAD_ROT[k]); r.appendChild(hd); }
-        slot.appendChild(r);
-        var cf=document.createElement("div"); cf.className="conefront"; slot.appendChild(cf);
-        rackEl.appendChild(slot);
-      });
-    });
-    if(!WRAPS[state.wrap]) state.wrap="kraft";
-    var pp=document.createElement("div"); pp.className="papers";
-    ["kraft","black","pink"].forEach(function(k){
-      var d=document.createElement("div"); d.className="paper"; d.dataset.wrap=k;
-      d.style.backgroundImage='url("images/'+WRAPS[k].file+'.webp")';
-      d.setAttribute("role","button"); d.setAttribute("aria-label","غلاف "+WRAPS[k].name);
-      d.addEventListener("click", function(ev){ ev.stopPropagation(); state.wrap=k; drawWrapChips(); render(); syncPapers(); });
-      pp.appendChild(d);
-    });
-    rackEl.appendChild(pp);
-    if(hint) rackEl.appendChild(hint);
-    sizeRack();
-    [].forEach.call(rackEl.querySelectorAll(".rackrose"), function(r){
-      r.addEventListener("pointerdown", onDown);
-    });
-    [].forEach.call(rackEl.querySelectorAll(".slot"), function(s){
-      s.addEventListener("click", function(){
-        if(drag) return;
-        state.type=s.dataset.type; drawTypeChips(); drawColorChips(); sizeRack();
-      });
-    });
-  }
-
-  function sizeRack(){
-    if(!rackEl) return;
-    var slots=[].slice.call(rackEl.querySelectorAll(".slot"));
-    if(!slots.length) return;
-    slots.forEach(function(slot){
-      var t=slot.dataset.type, r=slot.querySelector(".rackrose");
-      if(!r) return;
-      var chh=slot.clientHeight||60;
-      var h=chh*0.80, w=h*0.85;
-      r.style.height=h.toFixed(1)+"px";
-      r.style.width=w.toFixed(1)+"px";
-      [].forEach.call(r.querySelectorAll(".bh"), function(c){ c.style.backgroundImage=cupURL(t,state.color[t]); });
-      slot.classList.toggle("on", state.type===t);
-    });
-    syncPapers();
-  }
-  function fitPanel(){ /* total now lives in the header; nothing to measure */ }
-
-  function mouthRect(){
-    var b=bouquet.getBoundingClientRect();
-    return { l:b.left+b.width*0.06, r:b.right-b.width*0.06,
-             t:b.top+b.height*0.02, b:b.top+b.height*0.55 };
-  }
-  function inMouth(x,y){ var m=mouthRect(); return x>m.l&&x<m.r&&y>m.t&&y<m.b; }
-
-  var drag=null;
-
-  var HEAD_ROT=[-18,15,-5,-11,9];
-  function onDown(e){
-    if(drag) return;
-    var r=e.currentTarget, slot=r.parentNode;
-    if(slot.classList.contains("empty")) return;
-    e.preventDefault();
-    var t=r.dataset.type, c=state.color[t];
-    state.type=t; drawTypeChips(); drawColorChips();
-    var heads=[].slice.call(r.querySelectorAll(".bh")).filter(function(h){ return h.style.visibility!=="hidden"; });
-    if(!heads.length){ slot.classList.add("empty"); return; }
-    var hd=heads[heads.length-1];                 /* the front-most head comes out first */
-    var hr=hd.getBoundingClientRect();
-    var gw=hd.offsetWidth, gh=hd.offsetHeight;
-    var rot=parseFloat(hd.dataset.rot||"0");
-    var g=document.createElement("div");
-    g.className="ghost";
-    g.style.backgroundImage=cupURL(t,c);
-    g.style.width=gw+"px"; g.style.height=gh+"px";
-    g.style.filter=getComputedStyle(hd).filter;
-    var cx=hr.left+hr.width/2, cy=hr.top+hr.height/2;
-    g.style.transform="translate("+(cx-gw/2).toFixed(1)+"px,"+(cy-gh/2).toFixed(1)+"px) rotate("+rot+"deg)";
-    document.body.appendChild(g);
-    hd.style.visibility="hidden";
-    drag={ el:g, head:hd, slot:slot, type:t, color:c, w:gw, h:gh, need:gh*1.15,
-           x:e.clientX, y:e.clientY, y0:e.clientY, gx:cx, gy:cy, rot:rot, tilt:rot,
-           moved:false, armed:false };
-    window.addEventListener("pointermove", onMove, {passive:false});
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
-    var hint=rackEl.querySelector(".rackhint"); if(hint) hint.style.opacity="0";
-  }
-  function unclip(d){ return d; }
-  function onMove(e){
-    if(!drag) return;
-    e.preventDefault();
-    var dx=e.clientX-drag.x, dy=e.clientY-drag.y;
-    if(Math.abs(dx)+Math.abs(dy)>2) drag.moved=true;
-    drag.x=e.clientX; drag.y=e.clientY;
-    drag.tilt=Math.max(-20,Math.min(20,drag.tilt*0.72+dx*0.5));
-    drag.el.style.transform="translate("+(e.clientX-drag.w/2).toFixed(1)+"px,"+(e.clientY-drag.h/2).toFixed(1)+"px) rotate("+drag.tilt.toFixed(1)+"deg)";
-    var armed=inMouth(e.clientX,e.clientY);
-    if(armed!==drag.armed){ drag.armed=armed; bouquet.classList.toggle("armed",armed); }
-  }
-  function onUp(e){
-    if(!drag) return;
-    window.removeEventListener("pointermove", onMove);
-    window.removeEventListener("pointerup", onUp);
-    window.removeEventListener("pointercancel", onUp);
-    bouquet.classList.remove("armed");
-    var d=drag; drag=null;
-    if(inMouth(e.clientX,e.clientY) && d.moved) land(d);
-    else flyBack(d);
-  }
-  function land(d){
-    var n=state.items.length+1;
-    var cfg=FLOWERS[d.type].colors[d.color], ar=cfg.ar||1.35;
-    var pts=layout(n), p=pts[n-1];
-    var b=bouquet.getBoundingClientRect();
-    var hh=headHeight(bouquet.clientWidth,n);
-    var hpx=hh*p.s*FLOWERS[d.type].scale, wpx=hpx*ar;
-    var cx=b.left+b.width*(0.5+p.x), cy=b.top+b.height*(0.335+p.y);
-    var k=wpx/d.w, g=d.el;
-    g.style.transition="transform .42s cubic-bezier(.22,.92,.24,1)";
-    g.style.transform="translate("+(cx-d.w/2).toFixed(1)+"px,"+(cy-d.h/2).toFixed(1)+"px) scale("+k.toFixed(3)+") rotate("+p.rot.toFixed(1)+"deg)";
-    setTimeout(function(){
-      if(g.parentNode) g.remove();
-      state.items.push({t:d.type,c:d.color});
-      render();
-      if(d.head && d.head.parentNode) d.head.remove();
-      if(!d.slot.querySelector(".bh")) d.slot.classList.add("empty");
-      bouquet.classList.remove("bump"); void bouquet.offsetWidth; bouquet.classList.add("bump");
-      if(navigator.vibrate){ try{ navigator.vibrate(12); }catch(err){} }
-    },420);
-  }
-  function flyBack(d){
-    var g=d.el;
-    g.style.transition="transform .3s cubic-bezier(.4,0,.55,1)";
-    g.style.transform="translate("+(d.gx-d.w/2).toFixed(1)+"px,"+(d.gy-d.h/2).toFixed(1)+"px) rotate("+d.rot+"deg)";
-    setTimeout(function(){
-      if(g.parentNode) g.remove();
-      if(d.head) d.head.style.visibility="";
-      var hint=rackEl.querySelector(".rackhint"); if(hint) hint.style.opacity="1";
-    },320);
-  }
-  function syncPapers(){
-    [].forEach.call(rackEl.querySelectorAll(".paper"), function(p){
-      p.classList.toggle("sel", state.wrap===p.dataset.wrap);
-    });
-  }
-  function popSlot(slot){
-    var r=slot.querySelector(".rackrose");
-    var hs=r? r.querySelectorAll(".bh") : null;
-    if(hs && hs.length>1){ hs[hs.length-1].remove(); }
-    else { slot.classList.add("empty"); }
-    slot.classList.remove("fresh");
-  }
-
-  /* stepper */
-  [].forEach.call(document.querySelectorAll(".stepper button"), function(b){
-    b.onclick=function(){
-      var d=parseInt(b.dataset.step,10);
-      if(d>0){ if(state.items.length<24) state.items.push({t:state.type,c:state.color[state.type]}); }
-      else { state.items.pop(); }
-      render();
-    };
+  $("addBtn").addEventListener("click",function(){
+    if(!sel) return;
+    var c=cart(), f=c.filter(function(x){return x.id===sel.id;})[0];
+    if(f) f.qty++; else c.push({id:sel.id,name:sel.name,price:priceOf(sel),qty:1});
+    setCart(c);
+    $("sheet").hidden=true;
+    $("cartBtn").animate?$("cartBtn").animate([{transform:"scale(1)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],{duration:320}):0;
   });
 
-  /* ---------------- wind ---------------- */
-  var cv=$("wind"), ctx=cv.getContext("2d");
-  var W=0,H=0,small=window.innerWidth<1100;
-  var DPR=Math.min(window.devicePixelRatio||1, small?1.5:2);
-  function resize(){ W=cv.clientWidth; H=cv.clientHeight;
-    cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0); }
-  function rnd(a,b){ return a+Math.random()*(b-a); }
-  var parts=[], resting=[], MAXREST=small?16:26;
-  /* petals and leaves only shed from the canopies, never from open sky */
-  var ZONES_D=[{k:"pink", x0:0.64,x1:1.00,y:0.34,ey:0.66}];
-  var ZONES_P=[{k:"pink", x0:0.30,x1:0.98,y:0.36,ey:0.60}];
-  function zones(){ return (window.innerWidth<820)?ZONES_P:ZONES_D; }
-  /* pink petals come only off the pink tree, green leaves only off the green ones */
-  function zoneFor(kind){
-    var zs=zones().filter(function(z){ return z.k===kind; });
-    return zs[Math.floor(Math.random()*zs.length)] || zones()[0];
-  }
-  function mk(type){
-    var ground=type==="ground", z=zoneFor(type==="petal"?"pink":"green");
-    if(ground){
-      return { type:type, x:rnd(0,W), y:rnd(H*0.86,H*0.99),
-        r:small?rnd(5,10):rnd(6,13), vy:0, ph:rnd(0,6.28), amp:rnd(6,24), sp:rnd(.10,.30),
-        rot:rnd(0,6.28), vr:rnd(-.2,.2), a:rnd(.72,.95), drift:rnd(6,16), stop:H*2 };
-    }
-    if(type==="mote"){
-      return { type:type, x:rnd(0,W), y:rnd(H*0.42,H*0.96),
-        r:rnd(1.2,2.6), vy:rnd(-3,4), ph:rnd(0,6.28), amp:rnd(6,20), sp:rnd(.10,.30),
-        rot:0, vr:0, a:rnd(.18,.42), drift:rnd(-4,4), stop:H*2 };
-    }
-    /* they land on the grass just under their own tree, never in the foreground */
-    var stopY=Math.min(H*0.80,(z.ey+rnd(0.03,0.10))*H);
-    return { type:type, settled:false,
-      x:rnd(z.x0,z.x1)*W, y:(z.y+ (z.ey-z.y)*rnd(0.25,0.75))*H,
-      r:small?rnd(3.5,7.5):rnd(4,9),
-      vy:rnd(8,20),
-      ph:rnd(0,6.28), amp:rnd(4,16), sp:rnd(.10,.30), rot:rnd(0,6.28), vr:rnd(-.7,.7),
-      a:rnd(.42,.78), drift:rnd(2,6), stop:stopY };
-  }
-  function seed(){ parts=[]; resting=[];
-    var nP=small?24:34,nM=small?8:14,nG=small?12:20;
-    for(var i=0;i<nP;i++) parts.push(mk("petal"));
-    for(var k=0;k<nM;k++) parts.push(mk("mote"));
-    for(var g=0;g<nG;g++) parts.push(mk("ground"));
-  }
-  function petalPath(c,r){ c.beginPath(); c.moveTo(0,-r);
-    c.bezierCurveTo(r*.95,-r*.45,r*.62,r*.72,0,r*.95);
-    c.bezierCurveTo(-r*.62,r*.72,-r*.95,-r*.45,0,-r); c.closePath(); }
-  function leafPath(c,r){ c.beginPath(); c.moveTo(0,-r*1.1);
-    c.bezierCurveTo(r*.8,-r*.5,r*.55,r*.6,0,r*1.1);
-    c.bezierCurveTo(-r*.55,r*.6,-r*.8,-r*.5,0,-r*1.1); c.closePath(); }
-  var t0=performance.now();
-  function frame(now){
-    var t=(now-t0)/1000;
-    ctx.clearRect(0,0,W,H);
-    for(var i=0;i<parts.length;i++){
-      var p=parts[i];
-      if(p.type==="ground"){
-        p.x+=Math.sin(t*0.35+p.ph)*5*0.016+9*0.016;
-        p.y+=Math.sin(t*0.9+p.ph)*1.4*0.016;
-        p.rot+=p.vr*0.016;
-        if(p.x>W+30){ p.x=-30; p.y=rnd(H*0.86,H*0.99); }
-      } else if(!p.settled){
-        p.y+=p.vy*0.016*(1+0.28*Math.sin(t*0.55+p.ph));
-        p.x+=Math.sin(t*p.sp+p.ph)*p.amp*0.016+p.drift*0.016;
-        p.rot+=p.vr*0.016;
-        if(p.y>=p.stop){                       /* it reached the grass: rest there */
-          p.y=p.stop; p.settled=true; p.rot+=rnd(-.25,.25); p.a=Math.min(p.a,.85);
-          resting.push(p);
-          if(resting.length>MAXREST){ var oldp=resting.shift(); var npr=mk(oldp.type); for(var kr in npr) oldp[kr]=npr[kr]; }
-        } else if(p.x>W+60 || p.x<-60){ var np=mk(p.type); for(var kk in np) p[kk]=np[kk]; }
-      }
-      var al=p.a;
-      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); if(p.settled) ctx.scale(1,.55); ctx.globalAlpha=al;
-      if(p.type==="petal"||p.type==="ground"){
-        if(p.settled||p.type==="ground"){                 /* a soft shadow so it lies ON the grass */
-          ctx.save(); ctx.globalAlpha=al*0.30; ctx.fillStyle="#12260a";
-          ctx.beginPath(); ctx.ellipse(p.r*0.18,p.r*0.72,p.r*1.02,p.r*0.34,0,0,6.2832); ctx.fill(); ctx.restore();
-        }
-        var g=ctx.createLinearGradient(0,-p.r,0,p.r);
-        g.addColorStop(0,"rgba(255,152,198,.96)"); g.addColorStop(1,"rgba(203,18,105,.92)");
-        ctx.fillStyle=g; petalPath(ctx,p.r); ctx.fill();
-      } else if(p.type==="leaf"){
-        var g2=ctx.createLinearGradient(0,-p.r,0,p.r);
-        g2.addColorStop(0,"rgba(132,180,92,.95)"); g2.addColorStop(1,"rgba(58,98,44,.82)");
-        ctx.fillStyle=g2; leafPath(ctx,p.r); ctx.fill();
-      } else {
-        ctx.fillStyle="rgba(255,250,235,.95)";
-        ctx.beginPath(); ctx.arc(0,0,p.r,0,6.2832); ctx.fill();
-      }
-      ctx.restore();
-    }
-    requestAnimationFrame(frame);
-  }
-  window.addEventListener("resize", function(){ resize(); seed(); fitPanel(); sizeRack(); }, {passive:true});
+  $("cartBtn").addEventListener("click",function(){ paintCart(); $("cartPanel").hidden=false; });
+  $("cartClose").addEventListener("click",function(){ $("cartPanel").hidden=true; });
+  $("cartPanel").addEventListener("click",function(ev){ if(ev.target===$("cartPanel")) $("cartPanel").hidden=true; });
+  $("confirmBtn").addEventListener("click",function(){
+    if(!cart().length){ $("cartPanel").hidden=true; return; }
+    location.href="design.html?cart=1";
+  });
+  $("designBtn").addEventListener("click",function(){ location.href="design.html"; });
 
-  /* ---------------- checkout ---------------- */
-  function itemsText(){
-    var m={}, order=[];
-    state.items.forEach(function(it){
-      var key=it.t+"|"+it.c;
-      if(!m[key]){ m[key]=0; order.push(key); }
-      m[key]++;
-    });
-    if(!order.length) return "—";
-    return order.map(function(k){
-      var p=k.split("|"), F=FLOWERS[p[0]], C=F.colors[p[1]];
-      return F.name+" "+C.name+" × "+m[k];
-    }).join("  ·  ");
-  }
-  function couponValue(sub){
-    if(!state.coupon) return 0;
-    var c=COUPONS[state.coupon];
-    if(!c) return 0;
-    return c.type==="pct" ? Math.round(sub*c.val/100) : Math.min(c.val, sub);
-  }
-  function totals(){
-    var stems=0;
-    state.items.forEach(function(it){ stems+=FLOWERS[it.t].price; });
-    var wrap=WRAPS[state.wrap].cost;
-    var sub=stems+wrap;
-    var disc=couponValue(sub);
-    var total=sub+DELIVERY+SERVICE-disc;
-    return {stems:stems, wrap:wrap, sub:sub, disc:disc, total:total};
-  }
-  function renderCheckout(){
-    var t=totals();
-    $("sumText").textContent=itemsText();
-    $("sumPrice").textContent=t.sub+" ج.م";
-    $("sumWrap").textContent=WRAPS[state.wrap].name;
-    var rows=[
-      ["الورد ("+state.items.length+" وردة)", t.stems+" ج.م"],
-      ["الغلاف — "+WRAPS[state.wrap].name, (t.wrap?t.wrap+" ج.م":"مجانًا")],
-      ["الشحن", DELIVERY+" ج.م"],
-      ["خدمة الموقع", SERVICE+" ج.م"]
-    ];
-    var html=rows.map(function(r){ return '<div class="line"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'; }).join("");
-    if(t.disc>0) html+='<div class="line disc"><span>كوبون '+state.coupon+'</span><b>−'+t.disc+' ج.م</b></div>';
-    $("priceRows").innerHTML=html;
-    $("grandTotal").textContent=t.total+" ج.م";
-    $("couponInput").value=state.coupon||"";
-    chipRow($("payChips"), PAYMENTS, function(k){ return state.pay===k; },
-      function(k){ state.pay=k; renderCheckout(); }, false);
-  }
-
-  function route(){
-    var h=location.hash||"#/";
-    var chk=$("pageCheckout"), done=$("pageDone");
-    chk.hidden = h!=="#/checkout"; done.hidden = h!=="#/done";
-    if(h==="#/checkout") renderCheckout();
-    requestAnimationFrame(function(){
-      if(!chk.hidden) chk.classList.add("in");
-      if(!done.hidden) done.classList.add("in");
-    });
-    if(h==="#/") { chk.classList.remove("in"); done.classList.remove("in"); }
-  }
-  window.addEventListener("hashchange", route);
-
-  function go(h){ if(location.hash===h) route(); else location.hash=h; }
-
-  $("backDesign").onclick=function(){ go("#/"); };
-  $("againBtn").onclick=function(){
-    state.items=[]; state.saved=false; state.coupon=null;
-    go("#/"); render();
-  };
-  function saveDesign(){
-    if(!state.items.length) return false;
-    state.saved=true;
-    try{ localStorage.setItem("nuwwar_design", JSON.stringify({wrap:state.wrap, items:state.items})); }catch(e){}
-    return true;
-  }
-  mainBtn.onclick=function(){
-    if(!state.items.length) return;
-    saveDesign();
-    go("#/checkout");
-  };
-  var moreBtn=$("moreBtn"), moreMenu=$("moreMenu");
-  function closeMenu(){ if(moreMenu){ moreMenu.hidden=true; moreBtn.setAttribute("aria-expanded","false"); } }
-  if(moreBtn){
-    moreBtn.onclick=function(ev){
-      ev.stopPropagation();
-      var open=moreMenu.hidden;
-      moreMenu.hidden=!open;
-      moreBtn.setAttribute("aria-expanded", String(open));
-    };
-    document.addEventListener("click", function(ev){
-      if(!moreMenu.hidden && !moreMenu.contains(ev.target) && ev.target!==moreBtn) closeMenu();
-    });
-    moreMenu.addEventListener("click", function(ev){
-      var b=ev.target.closest("button[data-act]"); if(!b) return;
-      closeMenu();
-      if(b.dataset.act==="save"){ saveDesign(); }
-      else if(b.dataset.act==="image"){ downloadBouquet(); }
-    });
-  }
-  $("couponBtn").onclick=function(){
-    var v=($("couponInput").value||"").trim().toUpperCase();
-    var msg=$("couponMsg");
-    if(!v){ state.coupon=null; msg.textContent=""; renderCheckout(); return; }
-    if(COUPONS[v]){ state.coupon=v; msg.style.color="#1c8a55"; msg.textContent="تم تطبيق الكوبون"; }
-    else { state.coupon=null; msg.style.color="#c3165c"; msg.textContent="الكوبون مش صحيح"; }
-    renderCheckout();
-  };
-  $("placeBtn").onclick=function(){
-    var name=$("fName").value.trim(), phone=$("fPhone").value.trim(),
-        addr=$("fAddr").value.trim(), date=$("fDate").value, err=$("err");
-    if(name.length<2){ err.textContent="اكتب اسمك"; return; }
-    if(!/^01\d{9}$/.test(phone)){ err.textContent="رقم الموبايل لازم 11 رقم ويبدأ بـ 01"; return; }
-    if(addr.length<6){ err.textContent="اكتب العنوان بالتفصيل"; return; }
-    err.textContent="";
-    var t=totals();
-    var num="NW-"+Math.floor(10000+Math.random()*89999);
-    var order={num:num, items:state.items.slice(), wrap:state.wrap, pay:state.pay,
-               coupon:state.coupon, totals:t, name:name, phone:phone, date:date,
-               addr:addr, note:$("fNote").value.trim(), at:new Date().toISOString()};
-    try{
-      var all=JSON.parse(localStorage.getItem("nuwwar_orders")||"[]");
-      all.push(order); localStorage.setItem("nuwwar_orders", JSON.stringify(all));
-    }catch(e){}
-    $("orderNum").textContent=num;
-    $("doneText").textContent=itemsText()+"  ·  "+WRAPS[state.wrap].name;
-    $("donePrice").textContent=t.total+" ج.م";
-    go("#/done");
-  };
-
-  /* ---------------- boot ---------------- */
-  var q=new URLSearchParams(location.search);
-  if(q.get("w") && WRAPS[q.get("w")]) state.wrap=q.get("w");
-  if(q.get("t") && FLOWERS[q.get("t")]) state.type=q.get("t");
-  if(q.get("c")){
-    var ct=FLOWERS[state.type].colors;
-    if(ct[q.get("c")]) state.color[state.type]=q.get("c");
-  }
-  if(q.get("n")!==null && q.get("n")!==""){
-    var nn=Math.max(0,Math.min(24,parseInt(q.get("n"),10)||0));
-    for(var i=0;i<nn;i++) state.items.push({t:state.type,c:state.color[state.type]});
-  }
-  if(q.get("coupon") && COUPONS[q.get("coupon")]) state.coupon=q.get("coupon");
-  if(q.get("pay") && PAYMENTS[q.get("pay")]) state.pay=q.get("pay");
-  if(q.get("anim")==="0") document.body.classList.add("noanim");
-
-  var dateEl=$("fDate");
-  if(dateEl){
-    var d=new Date(); d.setDate(d.getDate()+1);
-    dateEl.value=d.toISOString().slice(0,10);
-  }
-
-  drawWrapChips(); drawTypeChips(); drawColorChips();
-  buildRack();
-  (function(){ var lt=document.createElement("div"); lt.className="rlight"; rackEl.appendChild(lt);
-    var sh=document.createElement("div"); sh.className="rshadow"; rackEl.appendChild(sh); })();
-  resize(); seed(); requestAnimationFrame(frame);
-  (function(){
-    var m=/[?&]pull=([\d.]+)/.exec(location.search);
-    if(!m) return;
-    var frac=parseFloat(m[1]);
-    setTimeout(function(){
-      var slots=rackEl.querySelectorAll(".slot");
-      var slot=slots[6]||slots[0]; if(!slot) return;
-      var r=slot.querySelector(".rackrose"); if(!r) return;
-      var rect=r.getBoundingClientRect();
-      var x=rect.left+rect.width*0.5, y=rect.top+rect.height*0.55;
-      r.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1,pointerType:"touch",isPrimary:true}));
-      if(!drag) return;
-      var need=drag.need;
-      window.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,cancelable:true,clientX:x,clientY:y-need*frac,pointerId:1,pointerType:"touch",isPrimary:true}));
-      if(frac>1.02){
-        window.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,cancelable:true,clientX:x+60,clientY:y-need-70,pointerId:1,pointerType:"touch",isPrimary:true}));
-      }
-    },400);
-  })();
-  fitPanel();
-  render();
-  route();
-
-  /* demo hooks */
-  if(q.get("menu")==="1" && moreMenu){ moreMenu.hidden=false; moreBtn.setAttribute("aria-expanded","true"); }
-  if(q.get("export")==="1"){
-    setTimeout(function(){ composeBouquet(function(cv){
-      cv.style.cssText="position:fixed;left:0;top:0;max-width:100vw;max-height:100vh;z-index:9999;background:#fff";
-      document.body.appendChild(cv);
-    }); }, 600);
-  }
-  if(q.get("demo")==="drag"){
-    setTimeout(function(){
-      var r=rackEl.querySelector(".rackrose"); if(!r) return;
-      var rr=r.getBoundingClientRect();
-      var sx=rr.left+rr.width/2, sy=rr.top+rr.height/2;
-      var m=mouthRect(), mx=(m.l+m.r)/2, my=(m.t+m.b)/2;
-      function fire(type,x,y,tgt){
-        var ev=new PointerEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,
-          pointerId:1,pointerType:"touch",isPrimary:true,buttons:1});
-        (tgt||window).dispatchEvent(ev);
-      }
-      fire("pointerdown",sx,sy,r);
-      var steps=14,i=0;
-      var iv=setInterval(function(){
-        i++;
-        var k=i/steps, ease=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-        fire("pointermove",sx+(mx-sx)*ease, sy+(my-sy)*ease-Math.sin(k*Math.PI)*38);
-        if(i>=steps) clearInterval(iv);
-      },70);
-      setTimeout(function(){ fire("pointerup",mx,my); }, steps*70+140);
-    },1200);
-  }
-  if(q.get("view")==="checkout") setTimeout(function(){ go("#/checkout"); },400);
-  if(q.get("view")==="done") setTimeout(function(){ go("#/done"); },400);
+  buildStand();
+  paintCart();
 })();
 </script>
 </body>
