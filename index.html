@@ -543,7 +543,7 @@
     var pwS=phS*(841/1150)*0.92;              /* the paper's width on screen */
     var notchY=pTop+0.130*phS;                /* the V between the paper's points */
     var fullW=S.fw*pwS, fullH=fullW*S.ar;
-    var by=notchY+0.010*pwS;                  /* the bloom's base sits on the mouth */
+    var by=notchY+0.075*pwS;                  /* the bloom's base sits on the mouth */
     var top=by-S.bh*fullH, left=W/2-fullW/2;
     var d=document.createElement("div");
     d.className="rose";
@@ -573,6 +573,7 @@
     /* the single rose is built to the approved still: the paper's front flap
        covers the stem from the crossing point down, so the stem is visible in
        the mouth and hidden behind the paper, never drawn over it */
+    [wrapA,wrapB,wrapF].forEach(function(el){ if(el) el.style.transform=""; });
     var clipPct = n===1 ? ((1-ws)+0.377*ws)*100 : MOUTH;
     if(wrapF) wrapF.style.clipPath="inset("+clipPct.toFixed(2)+"% 0 0 0)";
     if(n<=0){ tieEl.hidden=true; return; }
