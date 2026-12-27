@@ -497,6 +497,7 @@
   .psheet .acts button{flex:1;border:0;border-radius:15px;padding:14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
   .addbtn{background:linear-gradient(160deg,#ff5fa2,#e01f6d);color:#fff;box-shadow:0 10px 22px rgba(190,20,90,.34)}
   .addbtn:active{transform:scale(.985)}
+  .addbtn[disabled]{opacity:.5;box-shadow:none;cursor:not-allowed}
   .closebtn{background:rgba(58,18,38,.06);color:#6b3a52;flex:0 0 96px!important}
 
 
@@ -753,6 +754,7 @@
       box.appendChild(d);
     });
     $("cartTotal").textContent=total(c)+" ج.م";
+    var cb=$("confirmBtn"); if(cb) cb.disabled = n===0;
     $("cartChip").textContent=n; $("cartChip").hidden=n===0;
   }
 
