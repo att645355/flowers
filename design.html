@@ -699,20 +699,22 @@
     var heads=[].slice.call(rosesEl.children).filter(function(el){ return el.style.backgroundImage; });
     if(!heads.length) return;
     var b=bouquet.getBoundingClientRect(), S=2;
+    var padX=b.width*0.06, padY=b.height*0.07;
     var cv=document.createElement("canvas");
-    cv.width=Math.round(b.width*S); cv.height=Math.round(b.height*S);
+    cv.width=Math.round((b.width+padX*2)*S); cv.height=Math.round((b.height+padY*2)*S);
     var cx=cv.getContext("2d");
+    cx.fillStyle="#fffaf6"; cx.fillRect(0,0,cv.width,cv.height);
     var wrapSrc = state.wrap!=="none" ? "images/"+WRAPS[state.wrap].file+".webp" : null;
     var urls={}; heads.forEach(function(el){ var u=bgURL(el); if(u) urls[u]=1; });
     var list=Object.keys(urls); if(wrapSrc) list.push(wrapSrc);
     Promise.all(list.map(function(u){ return loadImg(u).then(function(im){ return {u:u,im:im}; }); }))
     .then(function(loaded){
       var map={}; loaded.forEach(function(o){ map[o.u]=o.im; });
-      if(wrapSrc && map[wrapSrc]) cx.drawImage(map[wrapSrc],0,0,cv.width,cv.height);
+      if(wrapSrc && map[wrapSrc]) cx.drawImage(map[wrapSrc],padX*S,padY*S,b.width*S,b.height*S);
       heads.forEach(function(el){
         var im=map[bgURL(el)]; if(!im) return;
         var r=el.getBoundingClientRect();
-        var mx=(r.left+r.width/2-b.left)*S, my=(r.top+r.height/2-b.top)*S;
+        var mx=(r.left+r.width/2-b.left+padX)*S, my=(r.top+r.height/2-b.top+padY)*S;
         var w=el.offsetWidth*S, h=el.offsetHeight*S;
         var rot=0;
         try{ var m=new DOMMatrixReadOnly(getComputedStyle(el).transform); rot=Math.atan2(m.b,m.a); }catch(e){}

@@ -476,6 +476,21 @@
   .addbtn:active{transform:scale(.985)}
   .closebtn{background:rgba(58,18,38,.06);color:#6b3a52;flex:0 0 96px!important}
 
+
+  /* ---------- falling petals ---------- */
+  .petals{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+  .petals i{position:absolute;top:-8%;display:block;
+    clip-path:polygon(50% 0%, 82% 22%, 100% 58%, 72% 100%, 30% 92%, 0% 56%, 16% 20%);
+    background:radial-gradient(circle at 36% 28%, #ffc2d8, #e0216e 72%, #b8145a);
+    opacity:.8;box-shadow:0 1px 3px rgba(120,10,50,.22);will-change:transform;animation:petalfall linear infinite}
+  @keyframes petalfall{
+    0%{transform:translate3d(0,-12vh,0) rotate(0deg)}
+    35%{transform:translate3d(16px,32vh,0) rotate(150deg)}
+    70%{transform:translate3d(-12px,74vh,0) rotate(290deg)}
+    100%{transform:translate3d(10px,114vh,0) rotate(420deg)}
+  }
+  @media (prefers-reduced-motion:reduce){ .petals{display:none} }
+
   body{font-family:"Tajawal","Noto Sans Arabic","Segoe UI",system-ui,-apple-system,Tahoma,sans-serif}
   .hero{position:absolute;top:86px;right:18px;left:18px;z-index:5;text-align:right;pointer-events:none}
   .hero .mk{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:1.6px;
@@ -533,6 +548,7 @@
     <img class="cartframe" src="images/cart-trolley-lg.webp" alt="" aria-hidden="true" />
     <button class="cartopen" id="cartOpen" aria-label="العربية"><i class="n" id="cartCount" hidden>0</i><span id="cartPlate">العربية</span></button>
   </div>
+  <div class="petals" aria-hidden="true"><i style="left:88.9%;width:12px;height:13px;opacity:0.58;animation-duration:26.8s;animation-delay:-23.8s"></i><i style="left:41.8%;width:12px;height:13px;opacity:0.53;filter:blur(1px);animation-duration:18.4s;animation-delay:-21.0s"></i><i style="left:22.8%;width:14px;height:16px;opacity:0.71;animation-duration:26.9s;animation-delay:-23.2s"></i><i style="left:48.8%;width:9px;height:10px;opacity:0.5;animation-duration:22.6s;animation-delay:-6.9s"></i><i style="left:7.4%;width:9px;height:10px;opacity:0.59;animation-duration:23.5s;animation-delay:-8.9s"></i><i style="left:93.2%;width:12px;height:13px;opacity:0.71;animation-duration:23.2s;animation-delay:-3.6s"></i><i style="left:28.4%;width:12px;height:13px;opacity:0.44;filter:blur(1px);animation-duration:23.3s;animation-delay:-4.8s"></i><i style="left:47.4%;width:14px;height:16px;opacity:0.65;animation-duration:24.4s;animation-delay:-21.7s"></i><i style="left:52.2%;width:11px;height:12px;opacity:0.52;animation-duration:23.4s;animation-delay:-23.9s"></i></div>
 </div>
 
 <div class="psheet" id="sheet" hidden>
