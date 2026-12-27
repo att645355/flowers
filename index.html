@@ -41,16 +41,6 @@
     75%{transform:rotate(.3deg)}
   }
 
-  /* swing: JS pendulum. anchor at the top, seat tilts a touch, shadow slides */
-  .swingrig{position:absolute;left:47%;top:13%;height:33vh;aspect-ratio:1/1;pointer-events:none;
-            transform-origin:50% 0;will-change:transform;opacity:.86}
-  .swingrig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
-                filter:blur(.5px) saturate(.72) brightness(1.12) contrast(.9)
-                       drop-shadow(0 6px 10px rgba(28,52,20,.18))}
-  .swingseat{clip-path:inset(73.5% 0 0 0);transform-origin:50% 73.5%;will-change:transform}
-  .swingshadow{position:absolute;left:47%;bottom:56%;width:9vh;height:1.7vh;translate:-50% 0;
-    border-radius:50%;background:radial-gradient(ellipse at center, rgba(20,44,10,.5), rgba(20,44,10,.18) 55%, transparent 74%);
-    filter:blur(7px);pointer-events:none;will-change:transform,opacity}
 
   #wind{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .sun{position:absolute;right:8%;top:-8%;width:52vw;height:52vw;pointer-events:none;
@@ -70,11 +60,16 @@
     background:radial-gradient(circle,rgba(255,255,255,.30),rgba(255,190,215,.16) 45%,transparent 68%);
     filter:blur(14px);
   }
-  .bouquet{position:relative;width:var(--bw);height:calc(var(--bw)*1.344);translate:0 7%}
+  .bouquet{position:relative;width:calc(var(--bw)*var(--bs,1));height:calc(var(--bw)*1.344*var(--bs,1));translate:0 7%;transition:width .32s ease,height .32s ease}
   .bouquet .wrapimg{
     position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:9;
-    transition:opacity .45s ease;filter:drop-shadow(0 26px 34px rgba(20,30,10,.45));
+    transform-origin:50% 100%;transform:scale(calc(var(--ws,1)*0.92), var(--ws,1));
+    transition:opacity .45s ease, transform .34s ease;filter:drop-shadow(0 26px 34px rgba(20,30,10,.45));
   }
+  .bouquet .wrapfront{z-index:13;pointer-events:none;filter:drop-shadow(0 26px 34px rgba(20,30,10,.45))}
+  .hsh{position:absolute;border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 55%, rgba(34,6,14,.62), rgba(34,6,14,.26) 52%, transparent 74%);
+    filter:blur(6px)}
   .shadow{position:absolute;left:50%;bottom:-3%;width:66%;height:8%;translate:-50% 0;z-index:-1;
     background:radial-gradient(ellipse at center, rgba(20,40,12,.45), transparent 72%);filter:blur(9px)}
   .roses{position:absolute;inset:0;pointer-events:none;z-index:12}
@@ -335,8 +330,6 @@
     :root{--bw:clamp(176px,46vw,280px)}
     .sky{background-position:center 46%}
     .tree.wide{right:-30%;bottom:26%;height:36vh}
-    .swingrig{left:9%;top:30%;height:13vh}
-    .swingshadow{left:9%;bottom:60%;width:10vw;height:0.9vh}
     .sun{width:120vw;height:120vw;right:-30%;top:-30%}
     .stage{inset:0;display:block;padding:0}
     .bouquet{position:absolute;left:auto;top:auto;right:8px;bottom:12px}
@@ -367,8 +360,6 @@
     .hud .price b{font-size:14px}
     .rack{left:5%;top:auto;bottom:22px;height:26%;translate:0 0}
     .rackhint{font-size:9.5px;padding:4px 9px;bottom:calc(100% + 2px)}
-    .swingrig{left:9%;top:30%;height:13vh}
-    .swingshadow{left:9%;bottom:60%;width:10vw;height:0.9vh}
   }
 </style>
 </head>
@@ -389,11 +380,6 @@
 <div class="scene">
   <div class="sky"></div>
   <img class="tree wide" src="images/tree-wide.webp" alt="" aria-hidden="true" />
-  <div class="swingshadow" id="swingShadow" aria-hidden="true"></div>
-  <div class="swingrig" id="swingRig" aria-hidden="true">
-    <img src="images/swing.webp" alt="" />
-    <img class="swingseat" id="swingSeat" src="images/swing.webp" alt="" />
-  </div>
   <canvas id="wind" aria-hidden="true"></canvas>
   <div class="sun"></div>
   <div class="veil"></div>
@@ -405,6 +391,7 @@
       <div class="stems" id="stems"></div>
       <img class="wrapimg" id="wrapA" src="images/flowers/wrap-kraft.webp" alt="" aria-hidden="true" />
       <img class="wrapimg" id="wrapB" src="images/flowers/wrap-kraft.webp" alt="" aria-hidden="true" style="opacity:0" />
+      <img class="wrapimg wrapfront" id="wrapF" src="images/flowers/wrap-kraft.webp" alt="" aria-hidden="true" />
       <div class="roses" id="roses"></div>
       <div class="tie" id="tie" hidden><i></i><u class="l"></u><u class="r"></u><b></b></div>
       <div class="mouthshade"></div>
@@ -487,7 +474,7 @@
     kraft:{name:"كرافت", file:"flowers/wrap-kraft", tint:"#d3b283", cost:20},
     black:{name:"أسود",  file:"flowers/wrap-black", tint:"#2a2a30", cost:30},
     pink: {name:"وردي",  file:"flowers/wrap-pink",  tint:"#f7a8c6", cost:30},
-    clear:{name:"شفاف",  file:"flowers/wrap-clear", tint:"#dbeaf0", cost:40},
+    clear:{name:"شفاف",  file:"flowers/wrap-clear2", tint:"#dbeaf0", cost:40},
     none: {name:"بدون غلاف", file:null, tint:"", cost:0}
   };
   var DELIVERY = 30, SERVICE = 10;
@@ -507,7 +494,7 @@
   var $ = function(id){ return document.getElementById(id); };
   var bouquet=$("bouquet"), rosesEl=$("roses"), stemsEl=$("stems"), tieEl=$("tie");
   var qtyEl=$("qty"), priceEl=$("price"), mainBtn=$("confirmBtn");
-  var wrapA=$("wrapA"), wrapB=$("wrapB"), front=0;
+  var wrapA=$("wrapA"), wrapB=$("wrapB"), wrapF=$("wrapF"), front=0, MOUTH=30;
   var rackEl=$("rack");
 
   /* ---------------- bouquet layout ---------------- */
@@ -529,49 +516,67 @@
   function cfgOf(it){ return FLOWERS[it.t].colors[it.c]; }
 
   function buildBouquet(){
-    var W=bouquet.clientWidth, n=state.items.length;
-    var pts=layout(n), hh=headHeight(W,n);
+    var n=state.items.length;
+    var bs = n<=0?0.62 : n===1?0.80 : n===2?0.84 : n===3?0.88 : n<=5?0.94 : 1;
+    bouquet.style.setProperty("--bs", bs);
+    var W=bouquet.clientWidth, H=W*1.344;
+    var ws = n<=1?0.66 : n===2?0.70 : n===3?0.74 : n<=5?0.80 : n<=7?0.86 : n<=9?0.90 : 0.94;
+    bouquet.style.setProperty("--ws", ws);
+    MOUTH = ((1-ws) + ws*0.055)*100;              /* paper rim, % of the bouquet box */
+    var mouthPx = MOUTH/100*H;
     rosesEl.innerHTML=""; stemsEl.innerHTML="";
-    var noWrap = state.wrap==="none";
-    if(noWrap && n>0){
-      var bd=document.createElement("div"); bd.className="bundle";
-      bd.style.height=(46+Math.min(6,n*0.5))+"%";
-      stemsEl.appendChild(bd);
-      ["a","b","c"].forEach(function(k){
-        var lf=document.createElement("span"); lf.className="lf "+k; stemsEl.appendChild(lf);
-      });
+    if(wrapF) wrapF.style.clipPath="inset("+MOUTH.toFixed(2)+"% 0 0 0)";
+    if(n<=0){ tieEl.hidden=true; return; }
+
+    /* stems are always there: kraft hides them, the clear plastic shows them */
+    var bd=document.createElement("div"); bd.className="bundle";
+    bd.style.top=(mouthPx-2)+"px"; bd.style.bottom="auto";
+    bd.style.height=Math.max(H*0.45,(H-mouthPx)*0.92)+"px";
+    stemsEl.appendChild(bd);
+    ["a","b","c"].forEach(function(k){
+      var lf=document.createElement("span"); lf.className="lf "+k; stemsEl.appendChild(lf);
+    });
+
+    var headH = W*(n===1?0.44:0.34);
+    var bunchH= headH*(0.55+0.045*Math.min(n,10));
+    var rx    = W*Math.min(0.22, 0.075+0.0095*n);
+    var pts=[];
+    for(var i=0;i<n;i++){
+      var rr=(n===1)?0:Math.sqrt((i+0.5)/n), a=i*2.39996;
+      var ux=Math.cos(a)*rr, uy=Math.sin(a)*rr;
+      var dep=(1-uy)/2;                        /* 0 = front / lowest, 1 = back / highest */
+      pts.push({ x:ux*rx, dep:dep,
+                 bottomY: mouthPx + H*(0.055+0.05*(1-Math.min(1,Math.abs(ux)))) - dep*bunchH,
+                 s: 0.80+(1-dep)*0.22,
+                 rot: ux*15 + Math.sin(i*3.1)*4 });
     }
-    var spread=Math.min(42, 14+3.6*Math.max(0,n-1));
+    pts.sort(function(p1,q1){ return q1.dep-p1.dep; });   /* paint the back ones first */
     pts.forEach(function(p,i){
-      var it=state.items[i], F=FLOWERS[it.t], cfg=cfgOf(it), ar=cfg.cup||1;
-      /* two depth bands: even i sits back (higher, smaller, darker), odd i comes forward */
-      var band = (n<=2) ? 0 : ((i%2===0)? -1 : 1);
-      var dep  = Math.max(0, Math.min(1, 0.5 + band*0.30 + Math.cos(i*5.1)*0.05));
-      var s    = 0.94 + dep*0.18;
-      var hpx=W*0.40*s*F.scale, wpx=hpx*ar;
+      var it=state.items[i]||state.items[0], F=FLOWERS[it.t], cfg=cfgOf(it), ar=cfg.cup||1;
+      var hpx=headH*p.s*F.scale, wpx=hpx*ar, cx=W/2+p.x;
+      var z=100+Math.round((1-p.dep)*80);
+      var sh=document.createElement("div"); sh.className="hsh";
+      sh.style.width=(wpx*1.06)+"px"; sh.style.height=(hpx*0.94)+"px";
+      sh.style.left=(cx-wpx*0.53)+"px"; sh.style.top=(p.bottomY-hpx*0.88)+"px";
+      sh.style.zIndex=z-1;
+      rosesEl.appendChild(sh);
       var d=document.createElement("div");
-      d.className="rose stem";
+      d.className="rose";
       d.style.backgroundImage=cupURL(it.t,it.c);
-      d.style.height=hpx.toFixed(1)+"px";
-      d.style.width=wpx.toFixed(1)+"px";
-      var tt=(n===1)?0.5:i/(n-1);
-      var ang=(tt-0.5)*1.30;
-      var R=W*0.38;
-      var off=Math.sin(ang)*R + Math.sin(i*7.3)*2.5;
-      var dyp=(1-Math.cos(ang))*R*1.5 + Math.cos(i*5.1)*2 + band*Math.max(3,W*0.035);
-      var rot=ang*57.3*0.55 + Math.cos(i*5.1)*2 + band*2;
-      d.style.left="50%";
-      d.style.bottom=((noWrap?50:69) - dyp/(W*1.344)*100 + (i%3)*0.7)+"%";
-      d.style.zIndex=100+Math.round(dep*80);
+      d.style.height=hpx.toFixed(1)+"px"; d.style.width=wpx.toFixed(1)+"px";
+      d.style.left=(cx-wpx/2).toFixed(1)+"px";
+      d.style.top=(p.bottomY-hpx).toFixed(1)+"px";
+      d.style.zIndex=z;
       d.style.transformOrigin="50% 78%";
-      d.style.transform="translateX(calc(-50% + "+off.toFixed(1)+"px)) rotate("+rot.toFixed(1)+"deg)";
-      var bright=(0.80+dep*0.24)*cfg.b;
-      d.style.filter="brightness("+bright.toFixed(2)+") saturate("+(0.94+0.08*(i%3)).toFixed(2)+") "
-        +"drop-shadow(0 7px 10px rgba(24,8,12,.52)) drop-shadow(-3px 2px 5px rgba(44,14,22,.34))";
-      d.style.animationDelay=(i*0.05)+"s";
+      d.style.transform="rotate("+p.rot.toFixed(1)+"deg)";
+      var bright=(0.74+(1-p.dep)*0.26)*cfg.b;
+      var blur=(p.dep>0.55)?(" blur("+((p.dep-0.55)*1.1).toFixed(2)+"px)"):"";
+      d.style.filter="brightness("+bright.toFixed(2)+") saturate("+(0.92+(1-p.dep)*0.14).toFixed(2)+")"+blur
+        +" drop-shadow(0 6px 9px rgba(24,8,12,.42))";
+      d.style.animationDelay=(i*0.04)+"s";
       rosesEl.appendChild(d);
     });
-    tieEl.hidden = !noWrap || n===0;
+    tieEl.hidden=true;
   }
 
   /* ---------------- bouquet as an image ---------------- */
@@ -633,9 +638,11 @@
     var show = key!=="none";
     wrapA.style.opacity = (show && front===0) ? 1 : 0;
     wrapB.style.opacity = (show && front===1) ? 1 : 0;
-    if(!show){ wrapA.style.opacity=0; wrapB.style.opacity=0; return; }
+    if(wrapF) wrapF.style.opacity = show ? 1 : 0;
+    if(!show){ wrapA.style.opacity=0; wrapB.style.opacity=0; if(wrapF) wrapF.style.opacity=0; return; }
     var src="images/"+W.file+".webp";
     var a = front===1 ? wrapB : wrapA, b = front===1 ? wrapA : wrapB;
+    if(wrapF) wrapF.src=src;
     if((a.getAttribute("src")||"").indexOf(src)>-1){ a.style.opacity=1; b.style.opacity=0; return; }
     b.src=src;
     var swap=function(){ b.style.opacity=1; a.style.opacity=0; front=1-front; };
@@ -883,22 +890,6 @@
     };
   });
 
-  /* ---------------- swing: real pendulum ---------------- */
-  var swingRig=$("swingRig"), swingSeat=$("swingSeat"), swingShadow=$("swingShadow");
-  var sT0=performance.now(), OMEGA=2*Math.PI/13.2, AMP=3.6, SW_FREEZE=null;
-  function swingFrame(now){
-    var t=SW_FREEZE!==null ? SW_FREEZE : (now-sT0)/1000;
-    var th = AMP*Math.sin(OMEGA*t) + 0.42*Math.sin(2*OMEGA*t+0.9);
-    swingRig.style.transform="rotate("+th.toFixed(3)+"deg)";
-    var lag = 1.7*Math.sin(OMEGA*t-0.62);
-    swingSeat.style.transform="rotate("+lag.toFixed(3)+"deg)";
-    var k=Math.sin(OMEGA*t);
-    swingShadow.style.transform="translateX("+(-k*30).toFixed(1)+"px) scaleX("+(1-0.05*k).toFixed(3)+")";
-    swingShadow.style.opacity=(0.13+0.02*Math.cos(OMEGA*t)).toFixed(3);
-    if(SW_FREEZE===null) requestAnimationFrame(swingFrame);
-  }
-  requestAnimationFrame(swingFrame);
-
   /* ---------------- wind ---------------- */
   var cv=$("wind"), ctx=cv.getContext("2d");
   var W=0,H=0,small=window.innerWidth<1100;
@@ -908,14 +899,19 @@
   function rnd(a,b){ return a+Math.random()*(b-a); }
   var parts=[];
   /* petals and leaves only shed from the canopies, never from open sky */
-  var ZONES_D=[{x0:0.60,x1:1.00,y:0.30,ey:0.74},
-               {x0:0.02,x1:0.44,y:0.17,ey:0.62},
-               {x0:0.30,x1:0.60,y:0.12,ey:0.50}];
-  var ZONES_P=[{x0:0.24,x1:1.00,y:0.33,ey:0.76},
-               {x0:0.00,x1:0.24,y:0.19,ey:0.62}];
+  var ZONES_D=[{k:"pink", x0:0.60,x1:1.00,y:0.30,ey:0.74},
+               {k:"green",x0:0.02,x1:0.44,y:0.17,ey:0.62},
+               {k:"green",x0:0.30,x1:0.60,y:0.12,ey:0.50}];
+  var ZONES_P=[{k:"pink", x0:0.24,x1:1.00,y:0.33,ey:0.76},
+               {k:"green",x0:0.00,x1:0.24,y:0.19,ey:0.62}];
   function zones(){ return (window.innerWidth<820)?ZONES_P:ZONES_D; }
+  /* pink petals come only off the pink tree, green leaves only off the green ones */
+  function zoneFor(kind){
+    var zs=zones().filter(function(z){ return z.k===kind; });
+    return zs[Math.floor(Math.random()*zs.length)] || zones()[0];
+  }
   function mk(type){
-    var ground=type==="ground", zs=zones(), z=zs[Math.floor(Math.random()*zs.length)];
+    var ground=type==="ground", z=zoneFor(type==="petal"?"pink":"green");
     if(ground){
       return { type:type, x:rnd(0,W), y:rnd(H*0.86,H*0.99),
         r:rnd(7,17), vy:0, ph:rnd(0,6.28), amp:rnd(6,24), sp:rnd(.10,.30),
@@ -1129,7 +1125,6 @@
   if(q.get("coupon") && COUPONS[q.get("coupon")]) state.coupon=q.get("coupon");
   if(q.get("pay") && PAYMENTS[q.get("pay")]) state.pay=q.get("pay");
   if(q.get("anim")==="0") document.body.classList.add("noanim");
-  if(q.get("sw")!==null && q.get("sw")!=="") SW_FREEZE=parseFloat(q.get("sw"))||0;
 
   var dateEl=$("fDate");
   if(dateEl){
