@@ -11,7 +11,6 @@
     --ink:#2b1218;
     --cream:#fff8f2;
     --pink:#ff3d92;
-    --panelh: 300px;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -221,19 +220,18 @@
     padding:10px 12px;border-radius:11px;cursor:pointer}
   .menu button:hover{background:rgba(255,61,146,.10)}
 
-  /* ---------- hud (price only) ---------- */
+  /* ---------- total pill (in the header) ---------- */
   .hud{
-    position:absolute;right:22px;bottom:22px;z-index:60;
-    display:flex;align-items:center;gap:16px;
-    padding:12px 16px 12px 18px;border-radius:24px;
+    display:flex;align-items:center;gap:8px;
+    padding:10px 15px;border-radius:16px;
     background:linear-gradient(180deg,rgba(255,250,246,.92),rgba(255,244,238,.86));
     backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15);
-    box-shadow:0 20px 50px rgba(30,20,10,.26), inset 0 1px 0 rgba(255,255,255,.9);
+    box-shadow:0 12px 30px rgba(30,20,10,.22), inset 0 1px 0 rgba(255,255,255,.9);
+    white-space:nowrap;
   }
-  .hud .price{display:flex;flex-direction:column;gap:1px}
-  .hud .price small{font-size:10.5px;color:rgba(43,18,24,.5)}
-  .hud .price b{font-size:19px;letter-spacing:.2px}
-  .hud .cta{padding:12px 20px;font-size:13.5px}
+  .hud .price{display:flex;flex-direction:row;align-items:baseline;gap:7px;flex:0 0 auto}
+  .hud .price small{font-size:11px;color:rgba(43,18,24,.55)}
+  .hud .price b{font-size:17px;letter-spacing:.2px;font-variant-numeric:tabular-nums}
 
   /* ---------- panel ---------- */
   .panel{
@@ -338,7 +336,7 @@
     .swingshadow{left:52%;bottom:40%;width:30vw;height:3vh}
     .sun{width:120vw;height:120vw;right:-30%;top:-30%}
     .stage{inset:0;display:block;padding:0}
-    .bouquet{position:absolute;left:auto;top:auto;right:8px;bottom:calc(var(--panelh) + 14px)}
+    .bouquet{position:absolute;left:auto;top:auto;right:8px;bottom:12px}
     .panel{
       right:50%;top:auto;bottom:max(8px,env(safe-area-inset-bottom));translate:50% 0;
       width:calc(100% - 16px);padding:11px 13px 10px;border-radius:22px;
@@ -357,10 +355,14 @@
     .topbar{padding:10px 10px}
     .topbtn{padding:10px 15px;font-size:12.5px}
     .dots{width:38px;height:38px;font-size:17px}
-    .hud{right:8px;left:auto;bottom:8px;justify-content:flex-start;padding:9px 14px;border-radius:18px}
-    .hud .price b{font-size:17px}
-    .hud .cta{padding:11px 16px;font-size:12.5px}
-    .rack{left:5%;top:auto;bottom:calc(var(--panelh) + 34px);height:26%;translate:0 0}
+    .topbar{gap:6px;padding:9px 9px}
+    .topbtn{padding:10px 13px;font-size:12px;border-radius:14px}
+    .dots{width:36px;height:36px;font-size:16px;border-radius:12px;padding-bottom:6px}
+    .hud{padding:8px 11px;border-radius:13px;gap:6px}
+    .hud .price{gap:5px}
+    .hud .price small{font-size:9.5px}
+    .hud .price b{font-size:14px}
+    .rack{left:5%;top:auto;bottom:22px;height:26%;translate:0 0}
     .rackhint{font-size:9.5px;padding:4px 9px;bottom:calc(100% + 2px)}
     .swingrig{left:52%;top:1%;height:29vh}
     .swingshadow{left:62%;bottom:44%;width:24vw;height:2.6vh}
@@ -376,6 +378,9 @@
       <button type="button" data-act="save">حفظ النموذج</button>
       <button type="button" data-act="image">تحميله كصورة</button>
     </div>
+  </div>
+  <div class="hud" id="panel">
+    <div class="price"><small>الإجمالي</small><b id="price">—</b></div>
   </div>
 </header>
 <div class="scene">
@@ -403,10 +408,6 @@
       <div class="mouthglow"></div>
     </div>
     <div class="rack" id="rack"><div class="rackhint">اسحب وردة من الرف وحطها في الباكو</div></div>
-  </div>
-
-  <div class="hud" id="panel">
-    <div class="price"><small>الإجمالي</small><b id="price">—</b></div>
   </div>
 
   <!-- ================= checkout page ================= -->
@@ -759,10 +760,7 @@
     });
     syncPapers();
   }
-  function fitPanel(){
-    var p=$("panel");
-    if(p) document.documentElement.style.setProperty("--panelh", p.offsetHeight+"px");
-  }
+  function fitPanel(){ /* total now lives in the header; nothing to measure */ }
 
   function mouthRect(){
     var b=bouquet.getBoundingClientRect();
@@ -783,7 +781,7 @@
     var rect=r.getBoundingClientRect();
     var sr=slot.getBoundingClientRect();
     var stemH=rect.height, stemW=rect.width;
-    var rimY=sr.top+sr.height*0.30;
+    var rimY=sr.top+sr.height*0.02;
     var g=document.createElement("div");
     g.className="ghost";
     g.style.backgroundImage=cupURL(t,c);
@@ -794,7 +792,7 @@
     wrap.style.top=(rimY-stemH)+"px";
     wrap.style.width=stemW+"px";
     wrap.style.height=stemH+"px";
-    var off=Math.max(24, stemH*0.96);
+    var off=Math.max(24, stemH*1.02);
     var need=Math.min(170, Math.max(40, off*0.92));
     g.style.transform="translateY("+off.toFixed(1)+"px)";
     g.style.opacity="0"; g.style.transition="opacity .16s ease";
