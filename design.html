@@ -444,6 +444,9 @@
   .boot.off{opacity:0;visibility:hidden}
   @keyframes bootpulse{0%,100%{opacity:.45}50%{opacity:.95}}
   body.noanim .boot span{animation:none}
+  @media (prefers-reduced-motion: reduce){
+    .bouquet,.roses .rose,.bh,.cone,.rackrose,.paper{animation:none!important;transition:none!important}
+  }
 </style>
 </head>
 <body>
@@ -1044,6 +1047,7 @@
   function resize(){ W=cv.clientWidth; H=cv.clientHeight;
     cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0); }
   function rnd(a,b){ return a+Math.random()*(b-a); }
+  var REDUCE_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var parts=[], resting=[], MAXREST=small?16:26;
   /* petals and leaves only shed from the canopies, never from open sky */
   var ZONES_D=[{k:"pink", x0:0.64,x1:1.00,y:0.34,ey:0.66}];
@@ -1128,7 +1132,8 @@
       }
       ctx.restore();
     }
-    requestAnimationFrame(frame);
+    /* a still scene for anyone who asked their phone to calm animations down */
+    if(!REDUCE_MOTION) requestAnimationFrame(frame);
   }
   window.addEventListener("resize", function(){ resize(); seed(); fitPanel(); sizeRack(); }, {passive:true});
 
