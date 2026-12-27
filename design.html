@@ -311,6 +311,7 @@
   .cta[disabled]{opacity:.45;box-shadow:none;cursor:not-allowed}
 
   /* ---------- pages ---------- */
+  body.page-open .topbar, body.page-open .hero{opacity:0;pointer-events:none;transition:opacity .2s ease}
   .page{position:fixed;inset:0;z-index:500;display:flex;justify-content:center;overflow:auto;
         background:rgba(12,30,8,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
         padding:0;opacity:0;transition:opacity .25s ease}
@@ -318,7 +319,7 @@
   .page.in{opacity:1}
   .sheet{
     width:min(560px,100%);min-height:100%;background:linear-gradient(180deg,#fffaf6,#fff3ec);
-    padding:18px 18px calc(26px + env(safe-area-inset-bottom));
+    padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(26px + env(safe-area-inset-bottom));
     box-shadow:0 0 60px rgba(0,0,0,.3);
   }
   @media(min-width:640px){ .sheet{margin:24px auto;min-height:0;border-radius:26px;height:max-content} }
@@ -345,7 +346,10 @@
   .row2{display:flex;gap:8px}
   .row2 .fld{flex:1}
   .couponrow{display:flex;gap:8px;margin-top:4px}
-  .couponrow input{flex:1}
+  .couponrow input{flex:1;border:0;background:rgba(43,18,24,.06);border-radius:13px;padding:11px 13px;
+    font:inherit;font-size:13px;color:var(--ink);outline:none}
+  .couponrow input:focus{background:#fff;box-shadow:0 0 0 1.5px rgba(255,61,146,.5)}
+  .couponrow input::placeholder{color:rgba(43,18,24,.32)}
   .couponrow button{border:0;border-radius:13px;padding:0 16px;font:inherit;font-size:12.5px;font-weight:700;
     background:rgba(43,18,24,.08);color:var(--ink);cursor:pointer}
   .cta.wide{width:100%;margin-top:14px}
@@ -415,12 +419,12 @@
     <div class="price"><small>الإجمالي</small><b id="price">—</b></div>
   </div>
 </header>
+<div class="scene">
 <div class="hero">
   <span class="mk">نُوّار<i></i></span>
   <h1>بوكيهك، بإيدك</h1>
   <p>ورد طبيعي · غلاف على مزاجك · السعر بيظهر مع كل وردة</p>
 </div>
-<div class="scene">
   <div class="sky"></div>
   <img class="tree wide" src="images/tree-wide.webp" alt="" aria-hidden="true" />
   <canvas id="wind" aria-hidden="true"></canvas>
@@ -530,7 +534,8 @@
     items:[],                 // [{t:"rose",c:"red"}, ...]
     pay:"cash",
     coupon:null,
-    saved:false
+    saved:false,
+    cart:null                 /* ready-made lines handed over from the shop page */
   };
 
   var $ = function(id){ return document.getElementById(id); };
@@ -1097,7 +1102,12 @@
     if(!c) return 0;
     return c.type==="pct" ? Math.round(sub*c.val/100) : Math.min(c.val, sub);
   }
+  function cartSub(){ return (state.cart||[]).reduce(function(a,x){ return a+x.price*x.qty; },0); }
   function totals(){
+    if(state.cart && state.cart.length){
+      var sub0=cartSub(), disc0=couponValue(sub0);
+      return {stems:sub0, wrap:0, sub:sub0, disc:disc0, total:sub0+DELIVERY+SERVICE-disc0};
+    }
     var stems=0;
     state.items.forEach(function(it){ stems+=FLOWERS[it.t].price; });
     var wrap=WRAPS[state.wrap].cost;
@@ -1108,6 +1118,23 @@
   }
   function renderCheckout(){
     var t=totals();
+    if(state.cart && state.cart.length){
+      $("sumText").textContent=state.cart.map(function(x){ return x.name+(x.qty>1?" ×"+x.qty:""); }).join(" · ");
+      $("sumPrice").textContent=t.sub+" ج.م";
+      var rw=state.cart.map(function(x){
+        return '<div class="line"><span>'+x.name+(x.qty>1?" ×"+x.qty:"")+'</span><b>'+(x.price*x.qty)+' ج.م</b></div>';
+      }).join("");
+      rw+='<div class="line"><span>الشحن</span><b>'+DELIVERY+' ج.م</b></div>';
+      rw+='<div class="line"><span>خدمة الموقع</span><b>'+SERVICE+' ج.م</b></div>';
+      if(t.disc>0) rw+='<div class="line disc"><span>كوبون '+state.coupon+'</span><b>−'+t.disc+' ج.م</b></div>';
+      $("priceRows").innerHTML=rw;
+      $("grandTotal").textContent=t.total+" ج.م";
+      $("couponInput").value=state.coupon||"";
+      chipRow($("payChips"), PAYMENTS, function(k){ return state.pay===k; },
+        function(k){ state.pay=k; renderCheckout(); }, false);
+      var wr=$("sumWrap"); if(wr && wr.parentNode) wr.parentNode.style.display="none";
+      return;
+    }
     $("sumText").textContent=itemsText();
     $("sumPrice").textContent=t.sub+" ج.م";
     $("sumWrap").textContent=WRAPS[state.wrap].name;
@@ -1130,6 +1157,7 @@
     var h=location.hash||"#/";
     var chk=$("pageCheckout"), done=$("pageDone");
     chk.hidden = h!=="#/checkout"; done.hidden = h!=="#/done";
+    document.body.classList.toggle("page-open", h!=="#/");
     if(h==="#/checkout") renderCheckout();
     requestAnimationFrame(function(){
       if(!chk.hidden) chk.classList.add("in");
@@ -1200,8 +1228,13 @@
       var all=JSON.parse(localStorage.getItem("nuwwar_orders")||"[]");
       all.push(order); localStorage.setItem("nuwwar_orders", JSON.stringify(all));
     }catch(e){}
+    if(state.cart && state.cart.length){
+      try{ localStorage.removeItem("nuwwar_cart"); }catch(e){}
+    }
     $("orderNum").textContent=num;
-    $("doneText").textContent=itemsText()+"  ·  "+WRAPS[state.wrap].name;
+    $("doneText").textContent = (state.cart && state.cart.length)
+      ? state.cart.map(function(x){ return x.name+(x.qty>1?" ×"+x.qty:""); }).join(" · ")
+      : itemsText()+"  ·  "+WRAPS[state.wrap].name;
     $("donePrice").textContent=t.total+" ج.م";
     go("#/done");
   };
@@ -1254,8 +1287,15 @@
   })();
   fitPanel();
   render();
+  if(q.get("cart")==="1"){
+    try{
+      var cl=JSON.parse(localStorage.getItem("nuwwar_cart")||"[]");
+      if(cl && cl.length) state.cart=cl;
+    }catch(e){}
+  }
   route();
-  if(!q.get("n") && !state.items.length){
+  if(state.cart) location.hash="#/checkout";
+  if(!q.get("n") && !state.items.length && !state.cart){
     for(var si=0; si<3; si++) state.items.push({t:"red",c:"red"});
     render();
   }

@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#8fc6ef" />
 <title>نُوّار — ورد طبيعي</title>
 <style>
@@ -467,6 +470,16 @@
   .addbtn{background:linear-gradient(160deg,#ff5fa2,#e01f6d);color:#fff;box-shadow:0 8px 18px rgba(190,20,90,.32)}
   .closebtn{background:#f2e6ec;color:#6b3a52;flex:0 0 92px!important}
 
+  body{font-family:"Tajawal","Noto Sans Arabic","Segoe UI",system-ui,-apple-system,Tahoma,sans-serif}
+  .hero{position:absolute;top:86px;right:18px;left:18px;z-index:5;text-align:right;pointer-events:none}
+  .hero .mk{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:1.6px;
+    color:#7d2b4a;text-shadow:0 1px 10px rgba(255,255,255,.9)}
+  .hero .mk i{width:5px;height:5px;border-radius:50%;background:#e01f6d;box-shadow:0 0 10px rgba(224,31,109,.9)}
+  .hero h1{margin:6px 0 4px;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-.4px;color:#241016;
+    text-shadow:0 2px 18px rgba(255,255,255,.75),0 0 34px rgba(255,255,255,.45)}
+  .hero p{margin:0;font-size:12px;font-weight:500;color:#3d2a30;opacity:.86;
+    text-shadow:0 1px 10px rgba(255,255,255,.85)}
+  @media (max-width:420px){ .hero{top:80px} .hero h1{font-size:25px} }
   .cartpanel{position:fixed;left:0;right:0;top:0;bottom:0;z-index:70;display:grid;place-items:end center;
     background:rgba(28,14,22,.34);backdrop-filter:blur(3px)}
   .cartpanel[hidden]{display:none}
@@ -489,6 +502,12 @@
     <button class="designbtn" id="designBtn">صمّم باكو الورد</button>
   </div>
 </header>
+
+<div class="hero">
+  <span class="mk">نُوّار<i></i></span>
+  <h1>بوكيهات جاهزة</h1>
+  <p>اختار من العربية وشوف السعر، أو صمّم بوكيه على مزاجك</p>
+</div>
 
 <div class="scene">
   <div class="sky"></div>
@@ -672,7 +691,7 @@
   $("cartPanel").addEventListener("click",function(ev){ if(ev.target===$("cartPanel")) $("cartPanel").hidden=true; });
   $("confirmBtn").addEventListener("click",function(){
     if(!cart().length){ $("cartPanel").hidden=true; return; }
-    location.href="design.html?cart=1";
+    location.href="design.html?cart=1#/checkout";
   });
   $("designBtn").addEventListener("click",function(){ location.href="design.html"; });
 
