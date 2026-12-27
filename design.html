@@ -362,7 +362,7 @@
   #pageDone .sheet{display:grid;place-items:center;align-content:center}
   .done{text-align:center;padding:26px 6px;width:100%}
   .tick{width:60px;height:60px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;
-        background:linear-gradient(135deg,#ffd9e8,#ff8dbb);box-shadow:0 10px 24px rgba(224,31,111,.28)}
+        background:linear-gradient(135deg,#ff5f9e,#d1125f);box-shadow:0 10px 26px rgba(209,18,95,.34),0 0 0 7px rgba(255,95,158,.14)}
   .tick svg{width:28px;height:28px}
   .num{font-size:14px;letter-spacing:1.6px;font-weight:700;color:#c3165c;margin:6px 0 12px}
   .ordercard{background:#fff;border-radius:18px;padding:6px 14px;margin:4px 0 4px;text-align:right;
@@ -523,6 +523,7 @@
         <div class="ordercard" id="orderCard">
           <div class="orow"><span>رقم الطلب</span><b id="orderNum">—</b></div>
           <div class="orow"><span>البوكيه</span><b id="doneText">—</b></div>
+          <div class="orow"><span>التوصيل</span><b id="doneDate">—</b></div>
           <div class="orow"><span>الإجمالي</span><b id="donePrice">—</b></div>
         </div>
         <button class="cta wide" id="againBtn">اطلب بوكيه تاني</button>
@@ -1276,6 +1277,14 @@
       ? state.cart.map(function(x){ return x.name+(x.qty>1?" ×"+x.qty:""); }).join(" · ")
       : itemsText()+"  ·  "+WRAPS[state.wrap].name;
     $("donePrice").textContent=t.total+" ج.م";
+    (function(){
+      var dd=$("doneDate"); if(!dd) return;
+      if(!date){ dd.textContent="أقرب وقت"; return; }
+      try{
+        var dObj=new Date(date+"T12:00:00");
+        dd.textContent=new Intl.DateTimeFormat("ar-EG",{weekday:"long",day:"numeric",month:"long"}).format(dObj);
+      }catch(e){ dd.textContent=date; }
+    })();
     go("#/done");
   };
 
