@@ -403,9 +403,21 @@
   .hud .price small{font-size:10.5px}
 
   .cartwrap{
-    position:absolute;left:50%;bottom:2%;translate:-50% 0;width:min(92%,470px);
+    position:absolute;left:44%;bottom:2%;translate:-50% 0;width:min(84%,420px);
     aspect-ratio:693/900;z-index:4;
   }
+  .cartopen{
+    position:absolute;left:14%;right:41%;bottom:20.7%;height:5.6%;z-index:8;border:0;cursor:pointer;
+    border-radius:5px;font:inherit;font-weight:800;font-size:10px;color:#8a5a20;
+    background:linear-gradient(180deg,rgba(255,253,246,.96),rgba(249,232,198,.96));
+    box-shadow:0 1px 3px rgba(90,60,10,.3), inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 1px rgba(196,152,72,.55);
+    display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;line-height:1;
+    white-space:nowrap;overflow:hidden;
+  }
+  .cartopen:active{transform:translateY(1px)}
+  .cartopen .n{display:inline-block;min-width:16px;height:16px;border-radius:8px;background:#e01f6d;color:#fff;
+    font-size:10px;line-height:16px;text-align:center;padding:0 4px;font-style:normal}
+  .cartopen .n[hidden]{display:none}
   .cartframe{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:6;
     pointer-events:none;filter:drop-shadow(0 20px 30px rgba(10,24,6,.42))}
 
@@ -475,11 +487,6 @@
 <header class="topbar">
   <div class="homebar">
     <button class="designbtn" id="designBtn">صمّم باكو الورد</button>
-    <button class="cartbtn" id="cartBtn" aria-label="العربية">
-      <img src="images/cart-trolley.png" alt="" />
-      <i class="cnt" id="cartCount" hidden>0</i>
-    </button>
-    <div class="hud" id="panel" hidden><div class="price"><small>الإجمالي</small><b id="price">—</b></div></div>
   </div>
 </header>
 
@@ -491,6 +498,7 @@
 
   <div class="cartwrap" id="cartWrap">
     <img class="cartframe" src="images/cart-trolley-lg.png" alt="" aria-hidden="true" />
+    <button class="cartopen" id="cartOpen" aria-label="العربية"><i class="n" id="cartCount" hidden>0</i><span id="cartPlate">العربية</span></button>
   </div>
 </div>
 
@@ -639,8 +647,7 @@
   function paintCart(){
     var c=cart(), n=c.reduce(function(s,x){return s+x.qty;},0);
     $("cartCount").textContent=n; $("cartCount").hidden=n===0;
-    $("price").textContent=n?total(c)+" ج.م":"";
-    $("panel").hidden=n===0;
+    $("cartPlate").textContent = n ? total(c)+" ج.م" : "العربية";
     var box=$("cartLines"); box.innerHTML="";
     if(!c.length){ box.innerHTML='<div class="cempty">العربية فاضية — اختار باكو من العربية أو صمّم واحد بنفسك</div>'; }
     else c.forEach(function(x){
@@ -657,10 +664,10 @@
     if(f) f.qty++; else c.push({id:sel.id,name:sel.name,price:priceOf(sel),qty:1});
     setCart(c);
     $("sheet").hidden=true;
-    if($("cartBtn").animate) $("cartBtn").animate([{transform:"scale(1)"},{transform:"scale(1.14)"},{transform:"scale(1)"}],{duration:320});
+    if($("cartOpen").animate) $("cartOpen").animate([{transform:"scale(1)"},{transform:"scale(1.14)"},{transform:"scale(1)"}],{duration:320});
   });
 
-  $("cartBtn").addEventListener("click",function(){ paintCart(); $("cartPanel").hidden=false; });
+  $("cartOpen").addEventListener("click",function(){ paintCart(); $("cartPanel").hidden=false; });
   $("cartClose").addEventListener("click",function(){ $("cartPanel").hidden=true; });
   $("cartPanel").addEventListener("click",function(ev){ if(ev.target===$("cartPanel")) $("cartPanel").hidden=true; });
   $("confirmBtn").addEventListener("click",function(){
