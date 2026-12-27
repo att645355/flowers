@@ -4,6 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#8fc6ef" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <title>نُوّار — ورد طبيعي</title>
 <style>
   :root{
@@ -16,7 +19,7 @@
   html,body{height:100%;margin:0}
   body{
     background:#8fc6ef;color:var(--ink);overflow:hidden;
-    font-family:"Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",system-ui,-apple-system,Tahoma,sans-serif;
+    font-family:"Tajawal","Noto Sans Arabic","Segoe UI",system-ui,-apple-system,Tahoma,sans-serif;
     -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
   }
   .scene{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;overflow:hidden;isolation:isolate}
@@ -69,6 +72,9 @@
     transition:opacity .45s ease, transform .34s ease;filter:drop-shadow(0 6px 8px rgba(8,20,4,.55)) drop-shadow(0 22px 30px rgba(20,30,10,.42));
   }
   .bouquet .wrapfront{z-index:13;pointer-events:none;filter:none}
+  .mouthdepth{position:absolute;left:4%;right:4%;z-index:99;pointer-events:none;border-radius:50% 50% 46% 46%;
+    background:radial-gradient(58% 62% at 50% 46%, rgba(38,22,12,.92), rgba(48,28,14,.70) 52%, rgba(48,28,14,0) 82%);
+    filter:blur(6px)}
   .hsh{position:absolute;border-radius:50%;pointer-events:none;
     background:radial-gradient(ellipse at 50% 55%, rgba(34,6,14,.62), rgba(34,6,14,.26) 52%, transparent 74%);
     filter:blur(6px)}
@@ -214,6 +220,17 @@
     background-repeat:no-repeat;background-position:center;background-size:100% 100%;
     filter:drop-shadow(0 20px 24px rgba(24,10,16,.5));will-change:transform}
 
+  /* ---------- wordmark ---------- */
+  .hero{position:absolute;top:74px;right:20px;left:20px;z-index:79;pointer-events:none;text-align:right}
+  .hero .mk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+    letter-spacing:1.6px;color:#7d2b4a;opacity:.9;
+    text-shadow:0 1px 10px rgba(255,255,255,.9)}
+  .hero .mk i{width:5px;height:5px;border-radius:50%;background:#e01f6d;box-shadow:0 0 10px rgba(224,31,109,.9)}
+  .hero h1{margin:6px 0 4px;font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.4px;color:#241016;
+    text-shadow:0 2px 18px rgba(255,255,255,.75),0 0 34px rgba(255,255,255,.45)}
+  .hero p{margin:0;font-size:12px;font-weight:500;color:#3d2a30;opacity:.85;
+    text-shadow:0 1px 10px rgba(255,255,255,.85)}
+
   /* ---------- topbar ---------- */
   .topbar{position:absolute;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;gap:10px;
     padding:14px 18px;pointer-events:none}
@@ -342,12 +359,13 @@
   .num{font-size:14px;letter-spacing:1.6px;font-weight:700;color:#c3165c;margin:6px 0 12px}
 
   @media (max-width:820px), (max-aspect-ratio:3/4){
-    :root{--bw:clamp(140px,36vw,230px)}
+    :root{--bw:clamp(158px,50vw,250px)}
     .sky{background-position:center 46%}
     .tree.wide{right:-30%;bottom:26%;height:36vh}
     .sun{width:120vw;height:120vw;right:-30%;top:-30%}
     .stage{inset:0;display:block;padding:0}
-    .bouquet{position:absolute;left:auto;top:auto;right:8px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+    .bouquet{position:absolute;left:73%;top:auto;right:auto;translate:-50% 0;
+      bottom:calc(17% + env(safe-area-inset-bottom,0px))}
     .panel{
       right:50%;top:auto;bottom:max(8px,env(safe-area-inset-bottom));translate:50% 0;
       width:calc(100% - 16px);padding:11px 13px 10px;border-radius:22px;
@@ -373,8 +391,13 @@
     .hud .price{gap:5px}
     .hud .price small{font-size:10px}
     .hud .price b{font-size:16px}
-    .rack{left:2.5%;top:auto;bottom:calc(26px + env(safe-area-inset-bottom,0px));height:34%;translate:0 0}
-    .rackhint{font-size:9.5px;padding:4px 9px;bottom:calc(100% + 2px)}
+    .rack{left:-1%;right:auto;top:auto;bottom:calc(8% + env(safe-area-inset-bottom,0px));height:42%;translate:none}
+    .rackhint{position:fixed;left:50%;right:auto;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+      translate:-50% 0;width:max-content;max-width:88vw;font-size:10.5px;padding:7px 13px;
+      background:rgba(255,250,246,.92);color:#4a2330;font-weight:700;
+      box-shadow:0 8px 22px rgba(20,40,10,.22);text-shadow:none;backdrop-filter:blur(8px)}
+    .hero{top:64px;right:16px;left:16px}
+    .hero h1{font-size:27px}
   }
 </style>
 </head>
@@ -392,6 +415,11 @@
     <div class="price"><small>الإجمالي</small><b id="price">—</b></div>
   </div>
 </header>
+<div class="hero">
+  <span class="mk">نُوّار<i></i></span>
+  <h1>بوكيهك، بإيدك</h1>
+  <p>ورد طبيعي · غلاف على مزاجك · السعر بيظهر مع كل وردة</p>
+</div>
 <div class="scene">
   <div class="sky"></div>
   <img class="tree wide" src="images/tree-wide.webp" alt="" aria-hidden="true" />
@@ -555,6 +583,7 @@
     rosesEl.appendChild(d);
   }
 
+  function headHGuess(W){ return W*0.34; }
   function headHeight(W,n){ return W*(n<=1?0.50:Math.max(0.155,0.400-0.0125*(n-2))); }
   function cfgOf(it){ return FLOWERS[it.t].colors[it.c]; }
 
@@ -567,7 +596,7 @@
     var W=paperBase()*bs, H=W*1.344;
     var ws = n<=1?0.66 : n===2?0.70 : n===3?0.74 : n<=5?0.80 : n<=7?0.86 : n<=9?0.90 : 0.94;
     bouquet.style.setProperty("--ws", ws);
-    MOUTH = ((1-ws) + ws*0.055)*100;              /* paper rim, % of the bouquet box */
+    MOUTH = ((1-ws) + ws*0.018)*100;              /* paper rim, % of the bouquet box */
     var mouthPx = MOUTH/100*H;
     rosesEl.innerHTML=""; stemsEl.innerHTML="";
     /* the single rose is built to the approved still: the paper's front flap
@@ -582,18 +611,25 @@
     /* stems are always there: kraft hides them, the clear plastic shows them */
     var bd=document.createElement("div"); bd.className="bundle";
     bd.style.top=(mouthPx-2)+"px"; bd.style.bottom="auto";
-    bd.style.height=Math.max(H*0.45,(H-mouthPx)*0.92)+"px";
+    bd.style.height=Math.max(H*0.30,(H*0.76-mouthPx))+"px";
     stemsEl.appendChild(bd);
     ["a","b","c"].forEach(function(k){
       var lf=document.createElement("span"); lf.className="lf "+k; stemsEl.appendChild(lf);
     });
 
+    /* the inside of the paper: without it the V shows the field behind */
+    var md=document.createElement("div"); md.className="mouthdepth";
+    md.style.top=(mouthPx-headHGuess(W)*0.30)+"px";
+    md.style.height=(headHGuess(W)*1.55)+"px";
+    rosesEl.appendChild(md);
+
     /* ---- bunch as a real hand-tied dome ---- */
-    var kx   = Math.min(1.05, 0.22 + 0.070*n);           /* dome half-width, in head widths */
-    var headH= Math.min(W*0.52, (W*ws*1.02)/(2*kx+1));   /* heads sized so the bunch fills the paper mouth */
+    var kx   = Math.min(1.18, 0.30 + 0.072*n);           /* dome half-width, in head widths */
+    var headH= Math.min(W*0.42, (W*ws*0.80)/(2*kx+0.50)); /* heads sized so the bunch fills the paper mouth */
     var rx   = kx*headH;
-    var rise = headH*(n<=3 ? 0.24 : 0.42 + 0.035*Math.min(n,12));  /* low dome, not a tower */
-    var baseY= mouthPx + headH*(n<=1?0.52 : n<=3?0.46 : 0.40);     /* heads sit down inside the paper */
+    var notchPx= (1-ws)*H + 0.130*ws*H;                    /* the V between the paper's points */
+    var rise = headH*(n<=3 ? 0.34 : 0.46 + 0.028*Math.min(n,12));  /* low dome, not a tower */
+    var baseY= notchPx + headH*(n<=3?0.20 : 0.12);         /* heads sit in the V, paper covers their feet */
     var pts=[];
     for(var i=0;i<n;i++){
       if(n===1){ pts.push({x:0,y:baseY,dep:1,r:0,s:1,rot:0}); break; }
@@ -1219,6 +1255,10 @@
   fitPanel();
   render();
   route();
+  if(!q.get("n") && !state.items.length){
+    for(var si=0; si<3; si++) state.items.push({t:"red",c:"red"});
+    render();
+  }
 
   /* demo hooks */
   if(q.get("menu")==="1" && moreMenu){ moreMenu.hidden=false; moreBtn.setAttribute("aria-expanded","true"); }
